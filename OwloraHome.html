@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OWLORA — Maharashtra &amp; Rajasthan State Board Study Platform</title>
+  <meta name="description" content="Complete mobile, tablet, and desktop study platform for Maharashtra State Board (SSC) and Rajasthan State Board (RBSE) with notes, 3D diagrams, mind maps, audiobooks, PYQs, question practice, and AI Tutor.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- TOP NAVBAR -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" onclick="OwloraApp.goHome()">
+        <span class="brand-icon" aria-hidden="true">🦉</span>
+        <span class="brand-name">OWLORA</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#features" onclick="OwloraApp.scrollToSection('features')">Features</a>
+        <a href="#workspace-anchor" onclick="OwloraApp.guardedAction('notes')">Notes</a>
+        <a href="#workspace-anchor" onclick="OwloraApp.guardedAction('diagrams')">3D Diagrams</a>
+        <a href="#workspace-anchor" onclick="OwloraApp.guardedAction('mindmaps')">Mind Maps</a>
+        <a href="#workspace-anchor" onclick="OwloraApp.guardedAction('ai')">OWLORA AI</a>
+        <a href="#faq" onclick="OwloraApp.scrollToSection('faq')">FAQ</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div id="nav-visitor-auth" class="visitor-actions">
+          <button type="button" id="nav-btn-signin" class="btn btn-outline btn-xs" onclick="OwloraApp.openAuth('signin')">Sign In</button>
+          <button type="button" id="nav-btn-get-started" class="btn btn-lime btn-xs" onclick="OwloraApp.openAuth('signup')">Get Started</button>
+        </div>
+
+        <div id="nav-user-auth" class="user-actions hidden">
+          <button type="button" id="nav-board-pill" class="board-pill" onclick="OwloraApp.toggleBoard()" title="Switch State Board">MH · SSC</button>
+          <button type="button" class="user-chip" onclick="OwloraApp.openFeature('profile')">
+            <span id="nav-user-avatar" class="avatar-dot">S</span>
+            <span id="nav-user-name" class="user-chip-name">Student</span>
+          </button>
+          <button type="button" id="btn-sign-out" class="btn btn-outline btn-xs" onclick="OwloraApp.signOut()">Sign Out</button>
+        </div>
+
+        <button type="button" id="mobile-menu-btn" class="menu-toggle" aria-label="Toggle Menu" onclick="OwloraApp.toggleMobileMenu()">☰</button>
+      </div>
+    </div>
+
+    <div id="mobile-nav-drawer" class="mobile-drawer hidden">
+      <a href="#features" onclick="OwloraApp.toggleMobileMenu(); OwloraApp.scrollToSection('features')">All Features</a>
+      <a href="#workspace-anchor" onclick="OwloraApp.toggleMobileMenu(); OwloraApp.guardedAction('notes')">Chapter Notes</a>
+      <a href="#workspace-anchor" onclick="OwloraApp.toggleMobileMenu(); OwloraApp.guardedAction('diagrams')">3D Diagrams</a>
+      <a href="#workspace-anchor" onclick="OwloraApp.toggleMobileMenu(); OwloraApp.guardedAction('mindmaps')">Mind Maps</a>
+      <a href="#workspace-anchor" onclick="OwloraApp.toggleMobileMenu(); OwloraApp.guardedAction('audio')">Audiobooks</a>
+      <a href="#workspace-anchor" onclick="OwloraApp.toggleMobileMenu(); OwloraApp.guardedAction('practice')">Question Practice &amp; PYQs</a>
+      <a href="#workspace-anchor" onclick="OwloraApp.toggleMobileMenu(); OwloraApp.guardedAction('timer')">Study Timer</a>
+      <a href="#workspace-anchor" onclick="OwloraApp.toggleMobileMenu(); OwloraApp.guardedAction('ai')">OWLORA AI Tutor</a>
+    </div>
+  </header>
+
+  <main id="top" class="main-wrap">
+    <!-- HERO SECTION -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span id="hero-board-badge" class="pill-badge">Maharashtra SSC &amp; Rajasthan RBSE · Multi-State Platform</span>
+          <h1 id="hero-title">Smart Study Platform for <span class="hl">Maharashtra &amp; Rajasthan</span> Board Students.</h1>
+          <p id="hero-sub" class="devanagari">महाराष्ट्र (SSC) और राजस्थान (RBSE) बोर्ड के विद्यार्थियों के लिए संपूर्ण स्मार्ट अध्ययन मंच।</p>
+          <p id="hero-desc" class="muted">Notes, interactive 3D diagrams, mind maps, audiobooks, past board papers, question practice, study timer, and AI Tutor. Preview everything below — click <strong>Get Started</strong> to select your board and unlock all features.</p>
+          <div class="hero-cta-row">
+            <button type="button" id="hero-get-started-btn" class="btn btn-lime" onclick="OwloraApp.openAuth('signup')">🚀 Get Started — Choose Board</button>
+            <button type="button" class="btn btn-black" onclick="OwloraApp.guardedAction('ai')">✨ Ask OWLORA AI</button>
+            <button type="button" class="btn btn-outline" onclick="OwloraApp.scrollToSection('features')">Explore Features ↓</button>
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <div class="hero-card-tag">SUPPORTED STATE BOARDS</div>
+          <div id="hero-board-cards" class="mini-board-list">
+            <div class="mini-board-item" onclick="OwloraApp.selectBoardCard('maharashtra')">
+              <strong>Maharashtra Board (SSC)</strong>
+              <span>Balbharati Pattern · Science, Maths, SST, Hindi, English</span>
+            </div>
+            <div class="mini-board-item" onclick="OwloraApp.selectBoardCard('rajasthan')">
+              <strong>Rajasthan Board (RBSE)</strong>
+              <span>BSER Ajmer · NCERT Syllabus · Maths, Science &amp; Media Ready</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DYNAMIC BOARD STATUS & STUDENT BANNER -->
+    <section class="container section-tight">
+      <div id="board-status-banner"></div>
+    </section>
+
+    <!-- WORKSPACE PANEL (UNLOCKS AFTER SIGN IN / SIGN UP) -->
+    <section id="workspace-anchor" class="container section-tight">
+      <div id="workspace-panel" class="workspace-card hidden">
+        <div class="workspace-head">
+          <div>
+            <span id="workspace-badge" class="pill-badge lime">ACTIVE TOOL</span>
+            <h2 id="workspace-title" style="margin-top:6px;">Study Workspace</h2>
+          </div>
+          <div class="workspace-controls">
+            <select id="workspace-board-switch" class="input-box compact" onchange="OwloraApp.setBoard(this.value)" aria-label="Active Board">
+              <option value="maharashtra">Maharashtra Board (SSC)</option>
+              <option value="rajasthan">Rajasthan Board (RBSE)</option>
+            </select>
+            <button type="button" class="btn btn-outline btn-xs" onclick="OwloraApp.closeWorkspace()">Close ✕</button>
+          </div>
+        </div>
+        <div id="workspace-tabs" class="workspace-tabs"></div>
+        <div id="workspace-body" class="workspace-body"></div>
+      </div>
+    </section>
+
+    <!-- ALL FEATURES GRID (VISIBLE TO ALL; LOCKED UNTIL SIGN IN) -->
+    <section id="features" class="container section-block">
+      <div class="section-head">
+        <span class="section-tag">All Features</span>
+        <p class="muted">Every study tool is shown below. Visitors must Sign Up or Sign In via <strong>Get Started</strong> to unlock and use them.</p>
+      </div>
+      <div id="features-grid" class="features-grid"></div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="container section-block">
+      <div class="section-head">
+        <span class="section-tag">How It Works</span>
+        <p class="muted">3 simple steps to start learning on mobile, tablet, or laptop.</p>
+      </div>
+      <div class="steps-grid">
+        <article class="card step-card">
+          <div class="step-top"><span class="step-num">01</span><span class="pill-badge lime">GET STARTED</span></div>
+          <h3>Sign Up or Sign In</h3>
+          <p class="muted">Enter your Name, Email, Password, Age, and choose either Maharashtra Board or Rajasthan Board.</p>
+        </article>
+        <article class="card step-card">
+          <div class="step-top"><span class="step-num">02</span><span class="pill-badge lime">YOUR BOARD</span></div>
+          <h3>Auto-Loaded Board Details</h3>
+          <p class="muted">Your dashboard immediately loads subjects, chapter notes, 3D diagrams, and practice papers for your selected state.</p>
+        </article>
+        <article class="card step-card">
+          <div class="step-top"><span class="step-num">03</span><span class="pill-badge lime">MASTER EXAMS</span></div>
+          <h3>Study, Listen &amp; Practice</h3>
+          <p class="muted">Use the Focus Study Timer, Audiobooks, Mind Maps, Question Bank, and OWLORA AI Teacher anytime.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="container section-block">
+      <div class="section-head">
+        <span class="section-tag">FAQ</span>
+        <p class="muted">Quick answers about multi-state boards, login, and devices.</p>
+      </div>
+      <div id="faq-list" class="faq-list">
+        <div class="faq-item open">
+          <button type="button" class="faq-q" onclick="OwloraApp.toggleFaq(this)">Why are features locked before Sign In?<span>+</span></button>
+          <div class="faq-a">Visitors can browse all website details first, then click <strong>Get Started</strong> to register their Name, Email, Age, and State Board so the right syllabus loads and study progress saves safely.</div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-q" onclick="OwloraApp.toggleFaq(this)">Can I switch between Maharashtra Board and Rajasthan Board?<span>+</span></button>
+          <div class="faq-a">Yes! After signing in, use the top navbar pill or Profile switcher anytime to switch between Maharashtra SSC and Rajasthan RBSE.</div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-q" onclick="OwloraApp.toggleFaq(this)">Does it work on mobile, tablet, and laptop?<span>+</span></button>
+          <div class="faq-a">Yes — the layout adapts cleanly from 360px phones to tablets and wide desktop monitors with zero horizontal scrolling.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>🦉 OWLORA</strong>
+        <p class="footer-note">Maharashtra State Board (SSC) &amp; Rajasthan State Board (RBSE) Smart Study Platform.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#features" onclick="OwloraApp.scrollToSection('features')">Features</a>
+        <a href="#workspace-anchor" onclick="OwloraApp.guardedAction('notes')">Notes</a>
+        <a href="#workspace-anchor" onclick="OwloraApp.guardedAction('ai')">OWLORA AI</a>
+        <a href="#faq" onclick="OwloraApp.scrollToSection('faq')">FAQ</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- AUTH MODAL (SIGN UP / SIGN IN WITH NAME, EMAIL, PASSWORD, AGE, STATE BOARD) -->
+  <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-heading">
+    <div class="modal-card">
+      <button type="button" id="auth-close-btn" class="modal-close" aria-label="Close" onclick="OwloraApp.closeAuth()">×</button>
+      <div class="modal-head">
+        <div class="brand-circle">🦉</div>
+        <h2 id="auth-modal-heading">Welcome to OWLORA</h2>
+        <p class="muted small">Choose your State Board to unlock notes, 3D diagrams &amp; AI Teacher.</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" id="tab-signup" class="auth-tab active" onclick="OwloraApp.switchAuthMode('signup')">Sign Up</button>
+        <button type="button" id="tab-signin" class="auth-tab" onclick="OwloraApp.switchAuthMode('signin')">Sign In</button>
+      </div>
+
+      <form id="form-signup" class="auth-form" onsubmit="event.preventDefault(); OwloraApp.handleSignUp();">
+        <label class="field">
+          <span>Full Name</span>
+          <input type="text" id="su-name" class="input-box" placeholder="e.g. Aarav Sharma" required>
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Email Address</span>
+            <input type="email" id="su-email" class="input-box" placeholder="you@example.com" required>
+          </label>
+          <label class="field age-field">
+            <span>Age</span>
+            <input type="number" id="su-age" class="input-box" placeholder="15" min="10" max="25" required>
+          </label>
+        </div>
+        <label class="field">
+          <span>Password</span>
+          <input type="password" id="su-password" class="input-box" placeholder="Min 6 characters" minlength="6" required>
+        </label>
+        <div class="field">
+          <span>Select State Board</span>
+          <input type="hidden" id="su-board" value="maharashtra">
+          <div class="board-grid">
+            <button type="button" class="board-btn active" data-form="su" data-val="maharashtra" onclick="OwloraApp.pickFormBoard('su','maharashtra')">
+              <strong>Maharashtra Board</strong>
+              <small>SSC · Balbharati</small>
+            </button>
+            <button type="button" class="board-btn" data-form="su" data-val="rajasthan" onclick="OwloraApp.pickFormBoard('su','rajasthan')">
+              <strong>Rajasthan Board</strong>
+              <small>RBSE · BSER Ajmer</small>
+            </button>
+          </div>
+        </div>
+        <div id="su-course-note" class="course-note">Selected: <strong>Maharashtra Board (SSC)</strong></div>
+        <button type="submit" class="btn btn-lime full">Create Account &amp; Unlock Features →</button>
+      </form>
+
+      <form id="form-signin" class="auth-form hidden" onsubmit="event.preventDefault(); OwloraApp.handleSignIn();">
+        <label class="field">
+          <span>Full Name</span>
+          <input type="text" id="si-name" class="input-box" placeholder="Your name (optional if already saved)">
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Email Address</span>
+            <input type="email" id="si-email" class="input-box" placeholder="you@example.com" required>
+          </label>
+          <label class="field age-field">
+            <span>Age</span>
+            <input type="number" id="si-age" class="input-box" placeholder="15" min="10" max="25">
+          </label>
+        </div>
+        <label class="field">
+          <span>Password</span>
+          <input type="password" id="si-password" class="input-box" placeholder="Enter your password" required>
+        </label>
+        <div class="field">
+          <span>Select State Board</span>
+          <input type="hidden" id="si-board" value="maharashtra">
+          <div class="board-grid">
+            <button type="button" class="board-btn active" data-form="si" data-val="maharashtra" onclick="OwloraApp.pickFormBoard('si','maharashtra')">
+              <strong>Maharashtra Board</strong>
+              <small>SSC · Balbharati</small>
+            </button>
+            <button type="button" class="board-btn" data-form="si" data-val="rajasthan" onclick="OwloraApp.pickFormBoard('si','rajasthan')">
+              <strong>Rajasthan Board</strong>
+              <small>RBSE · BSER Ajmer</small>
+            </button>
+          </div>
+        </div>
+        <div id="si-course-note" class="course-note">Selected: <strong>Maharashtra Board (SSC)</strong></div>
+        <button type="submit" class="btn btn-black full">Sign In &amp; Open Board →</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- FOCUS LOCK OVERLAY -->
+  <div id="focus-lock-overlay" class="modal-backdrop hidden">
+    <div class="modal-card center">
+      <span class="pill-badge lime">FOCUS LOCK ACTIVE</span>
+      <h2 id="lock-subject" style="margin-top:10px;">Study Session</h2>
+      <div id="lock-time" class="big-timer">25:00</div>
+      <p class="muted">Stay focused on your chapter. Take a break or end session when ready.</p>
+      <div class="hero-cta-row center">
+        <button type="button" class="btn btn-outline" onclick="OwloraApp.stopTimer()">End Session</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="owlora-toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="data-boards.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
