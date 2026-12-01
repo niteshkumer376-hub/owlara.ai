@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OWLORA — Smart Board Study Platform</title>
+  <meta name="description" content="Complete mobile, tablet, and desktop study platform with chapter notes, 3D diagrams, mind maps, audiobooks, PYQs, question practice, study timer, and AI Tutor.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- TOP NAVBAR -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" onclick="OwloraApp.goHome(); return false;">
+        <span class="brand-icon" aria-hidden="true">🦉</span>
+        <span class="brand-name">OWLORA</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#features" onclick="OwloraApp.goHomeSection('features'); return false;">Features</a>
+        <a href="#notes" onclick="OwloraApp.guardedAction('notes'); return false;">Notes</a>
+        <a href="#diagrams" onclick="OwloraApp.guardedAction('diagrams'); return false;">3D Diagrams</a>
+        <a href="#mindmaps" onclick="OwloraApp.guardedAction('mindmaps'); return false;">Mind Maps</a>
+        <a href="#ai" onclick="OwloraApp.guardedAction('ai'); return false;">OWLORA AI</a>
+        <a href="#faq" onclick="OwloraApp.goHomeSection('faq'); return false;">FAQ</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div id="nav-visitor-auth" class="visitor-actions">
+          <button type="button" id="nav-btn-signin" class="btn btn-outline btn-xs" onclick="OwloraApp.openAuth('signin')">Sign In</button>
+          <button type="button" id="nav-btn-get-started" class="btn btn-lime btn-xs" onclick="OwloraApp.openAuth('signup')">Get Started</button>
+        </div>
+
+        <div id="nav-user-auth" class="user-actions hidden">
+          <button type="button" class="user-chip" onclick="OwloraApp.guardedAction('profile')">
+            <span id="nav-user-avatar" class="avatar-dot">S</span>
+            <span id="nav-user-name" class="user-chip-name">Student</span>
+          </button>
+          <button type="button" id="btn-sign-out" class="btn btn-outline btn-xs" onclick="OwloraApp.signOut()">Sign Out</button>
+        </div>
+
+        <button type="button" id="mobile-menu-btn" class="menu-toggle" aria-label="Toggle Menu" onclick="OwloraApp.toggleMobileMenu()">☰</button>
+      </div>
+    </div>
+
+    <div id="mobile-nav-drawer" class="mobile-drawer hidden">
+      <a href="#features" onclick="OwloraApp.toggleMobileMenu(); OwloraApp.goHomeSection('features'); return false;">All Features</a>
+      <a href="#notes" onclick="OwloraApp.toggleMobileMenu(); OwloraApp.guardedAction('notes'); return false;">Chapter Notes</a>
+      <a href="#diagrams" onclick="OwloraApp.toggleMobileMenu(); OwloraApp.guardedAction('diagrams'); return false;">3D Diagrams</a>
+      <a href="#mindmaps" onclick="OwloraApp.toggleMobileMenu(); OwloraApp.guardedAction('mindmaps'); return false;">Mind Maps</a>
+      <a href="#audio" onclick="OwloraApp.toggleMobileMenu(); OwloraApp.guardedAction('audio'); return false;">Audiobooks</a>
+      <a href="#pyq" onclick="OwloraApp.toggleMobileMenu(); OwloraApp.guardedAction('pyq'); return false;">Board PYQs</a>
+      <a href="#practice" onclick="OwloraApp.toggleMobileMenu(); OwloraApp.guardedAction('practice'); return false;">Question Practice</a>
+      <a href="#timer" onclick="OwloraApp.toggleMobileMenu(); OwloraApp.guardedAction('timer'); return false;">Study Timer</a>
+      <a href="#ai" onclick="OwloraApp.toggleMobileMenu(); OwloraApp.guardedAction('ai'); return false;">OWLORA AI Tutor</a>
+    </div>
+  </header>
+
+  <main id="top" class="main-wrap">
+    <!-- HOME VIEW (HERO + FEATURES + HOW IT WORKS + FAQ) -->
+    <div id="home-view">
+      <!-- HERO SECTION -->
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <span id="hero-board-badge" class="pill-badge lime">CLASS 10 SMART STUDY PLATFORM</span>
+            <h1 id="hero-title">Smart Study Platform with <span class="hl">Notes, 3D Diagrams</span> &amp; AI Teacher.</h1>
+            <p id="hero-sub" class="devanagari">बोर्ड परीक्षा की संपूर्ण तैयारी के लिए नोट्स, 3D चित्र, माइंड मैप्स, ऑडियोबुक, PYQs और AI शिक्षक।</p>
+            <p id="hero-desc" class="muted">Explore all study tools below. Sign up or sign in to select your state board and unlock step-by-step syllabus chapters, practice tests, and AI guidance.</p>
+            <div class="hero-cta-row">
+              <button type="button" id="hero-get-started-btn" class="btn btn-lime" onclick="OwloraApp.openAuth('signup')">🚀 Get Started</button>
+              <button type="button" class="btn btn-black" onclick="OwloraApp.guardedAction('ai')">✨ Ask OWLORA AI</button>
+              <button type="button" class="btn btn-outline" onclick="OwloraApp.goHomeSection('features')">Explore Features ↓</button>
+            </div>
+          </div>
+
+          <!-- Clean Desk Illustration Card Only -->
+          <div class="hero-card">
+            <svg class="hero-art-svg" viewBox="0 0 360 260" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="OWLORA Study Illustration">
+              <line x1="20" y1="226" x2="340" y2="226" stroke="#191A23" stroke-width="2.5" stroke-linecap="round"/>
+              <rect x="44" y="196" width="136" height="24" rx="4" fill="#FFFFFF" stroke="#191A23" stroke-width="2"/>
+              <rect x="54" y="168" width="126" height="24" rx="4" fill="#F3F3F3" stroke="#191A23" stroke-width="2"/>
+              <rect x="64" y="140" width="116" height="24" rx="4" fill="#B9FF66" stroke="#191A23" stroke-width="2"/>
+              <line x1="78" y1="152" x2="156" y2="152" stroke="#191A23" stroke-width="2" stroke-linecap="round"/>
+              <line x1="68" y1="180" x2="146" y2="180" stroke="#191A23" stroke-width="2" stroke-linecap="round"/>
+              <g transform="translate(96, 68)">
+                <path d="M10 20L20 10L30 20L40 10L50 20V48C50 58 40 66 30 66C20 66 10 58 10 48Z" fill="#191A23" stroke="#191A23" stroke-width="2"/>
+                <circle cx="22" cy="34" r="5.5" fill="#B9FF66" stroke="#191A23" stroke-width="1.5"/>
+                <circle cx="22" cy="34" r="2.2" fill="#191A23"/>
+                <circle cx="38" cy="34" r="5.5" fill="#B9FF66" stroke="#191A23" stroke-width="1.5"/>
+                <circle cx="38" cy="34" r="2.2" fill="#191A23"/>
+                <polygon points="30,38 27,44 33,44" fill="#B9FF66"/>
+              </g>
+              <g transform="translate(220, 44)">
+                <polygon points="40,10 80,30 80,74 40,94 0,74 0,30" fill="#FFFFFF" stroke="#191A23" stroke-width="2"/>
+                <line x1="40" y1="10" x2="40" y2="94" stroke="#191A23" stroke-width="1.5"/>
+                <line x1="0" y1="30" x2="40" y2="52" stroke="#191A23" stroke-width="1.5"/>
+                <line x1="80" y1="30" x2="40" y2="52" stroke="#191A23" stroke-width="1.5"/>
+                <circle cx="40" cy="10" r="4.5" fill="#B9FF66" stroke="#191A23" stroke-width="1.5"/>
+                <circle cx="80" cy="30" r="4.5" fill="#B9FF66" stroke="#191A23" stroke-width="1.5"/>
+                <circle cx="80" cy="74" r="4.5" fill="#B9FF66" stroke="#191A23" stroke-width="1.5"/>
+                <circle cx="40" cy="94" r="4.5" fill="#B9FF66" stroke="#191A23" stroke-width="1.5"/>
+                <circle cx="0" cy="74" r="4.5" fill="#B9FF66" stroke="#191A23" stroke-width="1.5"/>
+                <circle cx="0" cy="30" r="4.5" fill="#B9FF66" stroke="#191A23" stroke-width="1.5"/>
+                <circle cx="40" cy="52" r="4.5" fill="#B9FF66" stroke="#191A23" stroke-width="1.5"/>
+              </g>
+              <g transform="translate(230, 154)">
+                <circle cx="38" cy="38" r="28" fill="#FFFFFF" stroke="#191A23" stroke-width="2.5"/>
+                <rect x="35" y="4" width="6" height="6" rx="2" fill="#191A23"/>
+                <line x1="38" y1="38" x2="38" y2="20" stroke="#191A23" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="38" y1="38" x2="52" y2="38" stroke="#B9FF66" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="38" cy="38" r="3" fill="#191A23"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- ALL FEATURES GRID (STEP 1: CLICK ANY FEATURE -> OPENS CLEAN FEATURE VIEW) -->
+      <section id="features" class="container section-block">
+        <div class="section-head">
+          <span class="section-tag">Features</span>
+          <p class="muted">Click any study feature to open its Subjects → Chapters → Result view.</p>
+        </div>
+        <div id="features-grid" class="features-grid"></div>
+      </section>
+
+      <!-- HOW IT WORKS -->
+      <section class="container section-block">
+        <div class="section-head">
+          <span class="section-tag">How It Works</span>
+          <p class="muted">Clean 3-step method from Feature selection to Chapter mastery.</p>
+        </div>
+        <div class="steps-grid">
+          <article class="card step-card">
+            <div class="step-top"><span class="step-num">01</span><span class="pill-badge lime">PICK FEATURE</span></div>
+            <h3>Choose a Study Feature</h3>
+            <p class="muted">Select Chapter Notes, 3D Diagrams, Mind Maps, Audiobooks, Board PYQs, Question Practice, Study Timer, or AI Tutor.</p>
+          </article>
+          <article class="card step-card">
+            <div class="step-top"><span class="step-num">02</span><span class="pill-badge lime">PICK SUBJECT</span></div>
+            <h3>Select Subject &amp; Chapter</h3>
+            <p class="muted">Choose your Subject cleanly, then pick any Chapter from its textbook section.</p>
+          </article>
+          <article class="card step-card">
+            <div class="step-top"><span class="step-num">03</span><span class="pill-badge lime">VIEW RESULT</span></div>
+            <h3>Learn Without Distraction</h3>
+            <p class="muted">Read structured notes, rotate 3D models, solve chapter MCQs, or track focus minutes in a clean view.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section id="faq" class="container section-block">
+        <div class="section-head">
+          <span class="section-tag">FAQ</span>
+          <p class="muted">Quick answers about navigation, login, and supported devices.</p>
+        </div>
+        <div id="faq-list" class="faq-list">
+          <div class="faq-item open">
+            <button type="button" class="faq-q" onclick="OwloraApp.toggleFaq(this)">How does study navigation work?<span>+</span></button>
+            <div class="faq-a">Pick a Feature (like Chapter Notes or Question Practice), select a Subject, choose your Chapter, and view the focused lesson or result with zero clutter.</div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q" onclick="OwloraApp.toggleFaq(this)">Why are features locked before Sign In?<span>+</span></button>
+            <div class="faq-a">Visitors can browse all available features first, then click <strong>Get Started</strong> to register their Name, Email, Age, and State Board so the right syllabus loads cleanly.</div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q" onclick="OwloraApp.toggleFaq(this)">Does it work on mobile, tablet, and laptop?<span>+</span></button>
+            <div class="faq-a">Yes — every screen adapts cleanly from 360px phones to tablets and desktop monitors.</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- CLEAN DEDICATED FEATURE SCREEN (SHOWN ONLY WHEN A FEATURE IS CLICKED) -->
+    <section id="feature-screen" class="container section-tight hidden">
+      <div class="workspace-card">
+        <div class="workspace-head">
+          <div class="workspace-left">
+            <button type="button" id="fs-back-btn" class="btn btn-outline btn-xs" onclick="OwloraApp.stepBack()">← Back to Features</button>
+            <div>
+              <span id="workspace-badge" class="pill-badge lime">FEATURE</span>
+              <h2 id="workspace-title" style="margin-top:6px;">Study Tool</h2>
+            </div>
+          </div>
+          <div class="workspace-controls" id="workspace-med-wrap">
+            <div class="med-toggle" role="group" aria-label="Language Medium">
+              <button type="button" id="med-btn-english" class="med-btn active" onclick="OwloraApp.setMedium('english')">English</button>
+              <button type="button" id="med-btn-marathi" class="med-btn hidden" onclick="OwloraApp.setMedium('marathi')">मराठी</button>
+              <button type="button" id="med-btn-hindi" class="med-btn" onclick="OwloraApp.setMedium('hindi')">हिंदी</button>
+            </div>
+          </div>
+        </div>
+        <div id="workspace-body" class="workspace-body"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>🦉 OWLORA</strong>
+        <p class="footer-note">Smart Class 10 Study Platform · Notes, 3D Diagrams, Mind Maps, PYQs &amp; AI Teacher.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#features" onclick="OwloraApp.goHomeSection('features'); return false;">Features</a>
+        <a href="#notes" onclick="OwloraApp.guardedAction('notes'); return false;">Notes</a>
+        <a href="#ai" onclick="OwloraApp.guardedAction('ai'); return false;">OWLORA AI</a>
+        <a href="#faq" onclick="OwloraApp.goHomeSection('faq'); return false;">FAQ</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- AUTH MODAL (SIGN UP / SIGN IN) -->
+  <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-heading">
+    <div class="modal-card">
+      <button type="button" id="auth-close-btn" class="modal-close" aria-label="Close" onclick="OwloraApp.closeAuth()">×</button>
+      <div class="modal-head">
+        <div class="brand-circle">🦉</div>
+        <h2 id="auth-modal-heading">Welcome to OWLORA</h2>
+        <p class="muted small">Sign up or sign in to unlock all study features.</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" id="tab-signup" class="auth-tab active" onclick="OwloraApp.switchAuthMode('signup')">Sign Up</button>
+        <button type="button" id="tab-signin" class="auth-tab" onclick="OwloraApp.switchAuthMode('signin')">Sign In</button>
+      </div>
+
+      <form id="form-signup" class="auth-form" onsubmit="event.preventDefault(); OwloraApp.handleSignUp();">
+        <label class="field">
+          <span>Full Name</span>
+          <input type="text" id="su-name" class="input-box" placeholder="e.g. Aarav Sharma" required>
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Email Address</span>
+            <input type="email" id="su-email" class="input-box" placeholder="you@example.com" required>
+          </label>
+          <label class="field age-field">
+            <span>Age</span>
+            <input type="number" id="su-age" class="input-box" placeholder="15" min="10" max="25" required>
+          </label>
+        </div>
+        <label class="field">
+          <span>Password</span>
+          <input type="password" id="su-password" class="input-box" placeholder="Min 6 characters" minlength="6" required>
+        </label>
+        <div class="field">
+          <span>Select State Board</span>
+          <input type="hidden" id="su-board" value="maharashtra">
+          <div class="board-grid">
+            <button type="button" class="board-btn active" data-form="su" data-val="maharashtra" onclick="OwloraApp.pickFormBoard('su','maharashtra')">
+              <strong>Maharashtra Board</strong>
+              <small>SSC · Balbharati</small>
+            </button>
+            <button type="button" class="board-btn" data-form="su" data-val="rajasthan" onclick="OwloraApp.pickFormBoard('su','rajasthan')">
+              <strong>Rajasthan Board</strong>
+              <small>RBSE · BSER Ajmer</small>
+            </button>
+          </div>
+        </div>
+        <div id="su-course-note" class="course-note">Selected: <strong>Maharashtra Board (SSC)</strong></div>
+        <button type="submit" class="btn btn-lime full">Create Account &amp; Unlock Features →</button>
+      </form>
+
+      <form id="form-signin" class="auth-form hidden" onsubmit="event.preventDefault(); OwloraApp.handleSignIn();">
+        <label class="field">
+          <span>Full Name</span>
+          <input type="text" id="si-name" class="input-box" placeholder="Your name (optional if already saved)">
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Email Address</span>
+            <input type="email" id="si-email" class="input-box" placeholder="you@example.com" required>
+          </label>
+          <label class="field age-field">
+            <span>Age</span>
+            <input type="number" id="si-age" class="input-box" placeholder="15" min="10" max="25">
+          </label>
+        </div>
+        <label class="field">
+          <span>Password</span>
+          <input type="password" id="si-password" class="input-box" placeholder="Enter your password" required>
+        </label>
+        <div class="field">
+          <span>Select State Board</span>
+          <input type="hidden" id="si-board" value="maharashtra">
+          <div class="board-grid">
+            <button type="button" class="board-btn active" data-form="si" data-val="maharashtra" onclick="OwloraApp.pickFormBoard('si','maharashtra')">
+              <strong>Maharashtra Board</strong>
+              <small>SSC · Balbharati</small>
+            </button>
+            <button type="button" class="board-btn" data-form="si" data-val="rajasthan" onclick="OwloraApp.pickFormBoard('si','rajasthan')">
+              <strong>Rajasthan Board</strong>
+              <small>RBSE · BSER Ajmer</small>
+            </button>
+          </div>
+        </div>
+        <div id="si-course-note" class="course-note">Selected: <strong>Maharashtra Board (SSC)</strong></div>
+        <button type="submit" class="btn btn-black full">Sign In &amp; Open →</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- FOCUS LOCK OVERLAY -->
+  <div id="focus-lock-overlay" class="modal-backdrop hidden">
+    <div class="modal-card center">
+      <span class="pill-badge lime">FOCUS LOCK ACTIVE</span>
+      <h2 id="lock-subject" style="margin-top:10px;">Study Session</h2>
+      <div id="lock-time" class="big-timer">25:00</div>
+      <p class="muted">Stay focused on your chapter. Take a break or end session when ready.</p>
+      <div class="hero-cta-row center">
+        <button type="button" class="btn btn-outline" onclick="OwloraApp.stopTimer()">End Session</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="owlora-toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="data-rbse.js"></script>
+  <script src="data-mh-science-p1.js"></script>
+  <script src="data-mh-science-p2.js"></script>
+  <script src="data-boards.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
