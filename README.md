@@ -71,9 +71,7 @@ Owlora now includes an intelligent personal learning environment powered by Open
 Configure the following in your `.env` file (local development) or in your Vercel Project Settings (Production):
 
 ```bash
-# Supabase Backend Configuration
-SUPABASE_URL=https://ylvkyopyrvdbjaylroay.supabase.co
-SUPABASE_ANON_KEY=sb_publishable_mLa3l45MNsrfGoQNPSXrng_DZybPUe5
+
 
 # OpenRouter Central AI Gateway (Server-Side Only - Never exposed to frontend)
 OPENROUTER_API_KEY=sk-or-v1-xxxxxxxxxxxxxxxxxxxx
