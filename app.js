@@ -1,4 +1,5 @@
-/* OWLORA MULTI-STATE CONTROLLER (Auth, Feature Lock, Supabase Sync, Interactive Tools, Mobile/Desktop Ready) */
+
+/* OWLORA CONTROLLER (Clean Feature -> Subject -> Chapter -> Result Drill-Down Flow) */
 (function () {
   'use strict';
 
@@ -8,17 +9,25 @@
   };
   const USER_KEY = 'owlora_current_user';
   const BOARD_KEY = 'owlora_selected_board';
+  const MED_KEY = 'owlora_medium';
   const TIME_KEY = 'owlora_study_times';
+  const DRILL_TOOLS = ['notes', 'mindmaps', 'audio', 'pyq', 'practice'];
 
   let sbClient = null;
   let timerId = null;
   let timerSecs = 25 * 60;
   let timerMins = 25;
   let activeTool = null;
-  let diagramRotX = 12;
-  let diagramRotY = -14;
-  let diagramZoom = 1;
-  let activeDiagramIdx = 0;
+  let toolStep = 'subjects';
+  let activeSubjectId = '';
+  let activePartId = '';
+  let activeChapterId = '';
+  let chapterMode = 'notes';
+  let diagStep = 'list';
+  let diagCategory = 'all';
+  let diagQuery = '';
+  let activeDiagId = 'human-eye-3d';
+  let activeAudioIdx = 0;
   let audioRate = 1;
   let quizAnswers = {};
   const chatHistory = [];
@@ -35,6 +44,24 @@
   function normBoard(val) {
     const s = String(val || '').toLowerCase();
     return (s.includes('raj') || s.includes('rbse') || s === 'rj') ? 'rajasthan' : 'maharashtra';
+  }
+
+  function getMedium() {
+    const board = getActiveBoardKey();
+    const m = localStorage.getItem(MED_KEY);
+    if (board === 'maharashtra') {
+      if (m === 'marathi' || m === 'english') return m;
+      return 'marathi';
+    }
+    if (m === 'hindi' || m === 'english') return m;
+    return 'hindi';
+  }
+
+  function loc(val, med) {
+    if (val && typeof val === 'object') {
+      return val[med] || val.english || val.hindi || val.marathi || '';
+    }
+    return String(val || '');
   }
 
   function getUser() {
@@ -84,20 +111,102 @@
     return window.OWLORA_BOARDS[getActiveBoardKey()] || window.OWLORA_BOARDS.maharashtra;
   }
 
+  function getFilteredDiagrams() {
+    const all = window.OWLORA_3D_DIAGRAMS || [];
+    const q = diagQuery.trim().toLowerCase();
+    return all.filter(d => {
+      if (diagCategory !== 'all' && d.category !== diagCategory) return false;
+      if (!q) return true;
+      const hay = [
+        d.tag, d.classes, loc(d.title, 'english'), loc(d.title, 'hindi'),
+        loc(d.topic, 'english'), loc(d.topic, 'hindi'), d.keywords || '',
+        (d.labels || []).join(' ')
+      ].join(' ').toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  function renderDiagramCardsHtml(med) {
+    const list = getFilteredDiagrams();
+    if (!list.length) {
+      return `
+        <div class="sub-card" style="grid-column:1/-1;text-align:center;padding:28px;">
+          <h4>${med === 'hindi' ? 'कोई 3D चित्र नहीं मिला' : 'No matching 3D diagram found'}</h4>
+          <p class="muted small">${med === 'hindi' ? 'कृपया दूसरा नाम खोजें (जैसे Eye, Neuron, Nephron, DNA, Cell, Flower)।' : 'Try searching Eye, Neuron, Nephron, Alveoli, DNA, Cell, Chloroplast, or Flower.'}</p>
+          <div style="margin-top:8px;"><button type="button" class="btn btn-lime btn-xs" onclick="OwloraApp.clearDiagramSearch()">Show All 13 Diagrams</button></div>
+        </div>`;
+    }
+    return list.map(d => `
+      <article class="diag-card" onclick="OwloraApp.open3dDiagram('${d.id}')">
+        <div>
+          <img class="diag-thumb" src="${esc(d.png)}" alt="${esc(loc(d.title, med))}" loading="lazy">
+          <div class="sub-card-top" style="margin-top:10px;">
+            <span class="pill-badge lime">${esc(d.tag)}</span>
+            <span class="pill-badge dark">${esc(d.classes)}</span>
+          </div>
+          <h4 style="margin:8px 0 4px;">${esc(loc(d.title, med))}</h4>
+          <p class="muted small">${esc(loc(d.topic, med))}</p>
+        </div>
+        <strong class="small" style="margin-top:4px;">Open Interactive 3D →</strong>
+      </article>`).join('');
+  }
+
+  function renderDiagramsScreen(med, badgeEl, titleEl, backBtn, bodyEl) {
+    const all = window.OWLORA_3D_DIAGRAMS || [];
+    if (diagStep === 'viewer') {
+      const d = all.find(x => x.id === activeDiagId) || all[0];
+      const idx = all.indexOf(d);
+      const next = all[(idx + 1) % all.length];
+      badgeEl.textContent = '3D INTERACTIVE · ' + d.tag + ' (' + d.classes + ')';
+      titleEl.textContent = loc(d.title, med);
+      backBtn.textContent = '← Back to All 3D Diagrams';
+      bodyEl.innerHTML = `
+        <div class="diagram-stage">
+          <iframe class="diag-iframe" src="${esc(d.html)}" title="${esc(loc(d.title, med))}"></iframe>
+        </div>
+        <div class="diag-meta-box">
+          <div class="step-nav-row" style="margin-bottom:8px;">
+            <span class="pill-badge lime">${esc(d.classes)}</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a class="btn btn-outline btn-xs" href="${esc(d.png)}" target="_blank" rel="noopener">Open HD PNG ↗</a>
+              <button type="button" class="btn btn-lime btn-xs" onclick="OwloraApp.open3dDiagram('${esc(next.id)}')">Next: ${esc(next.tag)} →</button>
+            </div>
+          </div>
+          <p class="small"><strong>Topic:</strong> ${esc(loc(d.topic, med))}</p>
+          <p class="small" style="margin-top:6px;"><strong>Labeled Parts:</strong> ${esc((d.labels || []).join(' · '))}</p>
+        </div>`;
+      return;
+    }
+
+    const chips = window.OWLORA_3D_CHIPS || [];
+    badgeEl.textContent = '3D DIAGRAMS ATLAS · ' + all.length + ' MODELS';
+    titleEl.textContent = med === 'hindi' ? '3D बायोलॉजी डायग्राम (खोजें व घुमाकर देखें)' : 'Interactive 3D Diagrams (Drag & Search)';
+    backBtn.textContent = '← Back to Features';
+    bodyEl.innerHTML = `
+      <div class="diag-toolbar">
+        <div class="diag-search-wrap">
+          <input type="search" id="diag-search-input" class="input-box" value="${esc(diagQuery)}" placeholder="${med === 'hindi' ? 'नाम लिखकर खोजें: Eye, Neuron, Mind, Kidney, Nephron, DNA, Cell, Flower...' : 'Search by name: Eye, Neuron, Mind, Kidney, Nephron, DNA, Cell, Flower...'}" oninput="OwloraApp.setDiagramSearch(this.value)">
+          <button type="button" class="btn btn-outline btn-xs" onclick="OwloraApp.clearDiagramSearch()">Reset</button>
+        </div>
+        <div id="diag-chips-row" class="diag-chips">
+          ${chips.map(c => `<button type="button" class="diag-chip ${diagCategory === c.id ? 'active' : ''}" onclick="OwloraApp.setDiagramCategory('${c.id}')">${esc(loc(c.label, med))}</button>`).join('')}
+        </div>
+      </div>
+      <div id="diag-results-grid" class="diag-grid">${renderDiagramCardsHtml(med)}</div>`;
+  }
+
   function renderUI() {
     const u = getUser();
-    const b = getBoard();
+    const med = getMedium();
 
     const visNav = document.getElementById('nav-visitor-auth');
     const usrNav = document.getElementById('nav-user-auth');
-    const pill = document.getElementById('nav-board-pill');
     const nameEl = document.getElementById('nav-user-name');
     const avEl = document.getElementById('nav-user-avatar');
 
     if (u) {
       if (visNav) visNav.classList.add('hidden');
       if (usrNav) usrNav.classList.remove('hidden');
-      if (pill) pill.textContent = b.pillCode;
       if (nameEl) nameEl.textContent = u.name || 'Student';
       if (avEl) avEl.textContent = (u.name || 'S').trim().charAt(0).toUpperCase();
     } else {
@@ -105,59 +214,28 @@
       if (usrNav) usrNav.classList.add('hidden');
     }
 
-    const heroBadge = document.getElementById('hero-board-badge');
-    const heroTitle = document.getElementById('hero-title');
-    const heroSub = document.getElementById('hero-sub');
-    const heroDesc = document.getElementById('hero-desc');
-    const heroBtn = document.getElementById('hero-get-started-btn');
-
-    if (u) {
-      if (heroBadge) heroBadge.textContent = b.badgeText;
-      if (heroTitle) heroTitle.innerHTML = b.heroTitle;
-      if (heroSub) heroSub.textContent = b.heroSub;
-      if (heroDesc) heroDesc.textContent = b.heroDesc;
-      if (heroBtn) {
-        heroBtn.textContent = '✨ Open ' + b.shortLabel + ' Tools';
-        heroBtn.onclick = () => OwloraApp.openFeature('notes');
-      }
-    } else {
-      if (heroBadge) heroBadge.textContent = 'Maharashtra SSC & Rajasthan RBSE · Multi-State Platform';
-      if (heroTitle) heroTitle.innerHTML = 'Smart Study Platform for <span class="hl">Maharashtra &amp; Rajasthan</span> Board Students.';
-      if (heroSub) heroSub.textContent = 'महाराष्ट्र (SSC) और राजस्थान (RBSE) बोर्ड के विद्यार्थियों के लिए संपूर्ण स्मार्ट अध्ययन मंच।';
-      if (heroDesc) heroDesc.innerHTML = 'Notes, interactive 3D diagrams, mind maps, audiobooks, past board papers, question practice, study timer, and AI Tutor. Preview everything below — click <strong>Get Started</strong> to select your board and unlock all features.';
-      if (heroBtn) {
-        heroBtn.textContent = '🚀 Get Started — Choose Board';
-        heroBtn.onclick = () => OwloraApp.openAuth('signup');
-      }
+    const boardKey = getActiveBoardKey();
+    const mEn = document.getElementById('med-btn-english');
+    const mHi = document.getElementById('med-btn-hindi');
+    const mMr = document.getElementById('med-btn-marathi');
+    if (mEn) mEn.classList.toggle('active', med === 'english');
+    if (mHi) {
+      mHi.classList.toggle('hidden', boardKey === 'maharashtra');
+      mHi.classList.toggle('active', med === 'hindi');
+    }
+    if (mMr) {
+      mMr.classList.toggle('hidden', boardKey !== 'maharashtra');
+      mMr.classList.toggle('active', med === 'marathi');
     }
 
-    const banner = document.getElementById('board-status-banner');
-    if (banner) {
+    const heroBtn = document.getElementById('hero-get-started-btn');
+    if (heroBtn) {
       if (u) {
-        const other = b.key === 'rajasthan' ? 'maharashtra' : 'rajasthan';
-        const otherName = window.OWLORA_BOARDS[other].shortLabel;
-        banner.innerHTML = `
-          <div class="status-banner">
-            <div>
-              <span class="pill-badge lime">${esc(b.shortLabel)} · UNLOCKED</span>
-              <h3 style="margin:8px 0 4px;">Welcome, ${esc(u.name)} (Age ${esc(u.age || '—')})</h3>
-              <p class="muted small">${esc(u.email || '')} · Active Subjects: ${esc(b.subjects.join(', '))}</p>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-outline btn-xs" onclick="OwloraApp.setBoard('${other}')">Switch to ${esc(otherName)}</button>
-              <button type="button" class="btn btn-lime btn-xs" onclick="OwloraApp.openFeature('notes')">Open ${esc(b.pillCode)} Notes →</button>
-            </div>
-          </div>`;
+        heroBtn.textContent = '📘 Open Study Features →';
+        heroBtn.onclick = () => OwloraApp.openFeature('notes');
       } else {
-        banner.innerHTML = `
-          <div class="status-banner">
-            <div>
-              <span class="pill-badge">🔒 PREVIEW MODE · FEATURES LOCKED</span>
-              <h3 style="margin:8px 0 4px;">Sign Up or Sign In to Unlock All Features</h3>
-              <p class="muted small">Click <strong>Get Started</strong> in the top corner, enter your Name, Email, Password, Age &amp; State Board (Maharashtra or Rajasthan).</p>
-            </div>
-            <button type="button" class="btn btn-lime btn-xs" onclick="OwloraApp.openAuth('signup')">Get Started →</button>
-          </div>`;
+        heroBtn.textContent = '🚀 Get Started';
+        heroBtn.onclick = () => OwloraApp.openAuth('signup');
       }
     }
 
@@ -176,102 +254,160 @@
         </article>`).join('');
     }
 
-    const sel = document.getElementById('workspace-board-switch');
-    if (sel) sel.value = b.key;
-
-    if (u && activeTool) renderWorkspaceBody();
+    const homeView = document.getElementById('home-view');
+    const featScreen = document.getElementById('feature-screen');
+    if (u && activeTool) {
+      if (homeView) homeView.classList.add('hidden');
+      if (featScreen) featScreen.classList.remove('hidden');
+      renderFeatureScreen();
+    } else {
+      if (homeView) homeView.classList.remove('hidden');
+      if (featScreen) featScreen.classList.add('hidden');
+    }
   }
 
-  function renderWorkspaceBody() {
-    const panel = document.getElementById('workspace-panel');
-    const titleEl = document.getElementById('workspace-title');
-    const badgeEl = document.getElementById('workspace-badge');
-    const tabsEl = document.getElementById('workspace-tabs');
-    const bodyEl = document.getElementById('workspace-body');
-    const u = getUser();
-    const b = getBoard();
-    if (!panel || !u || !activeTool) return;
+  function pickItemsForChapter(list, subId, chId) {
+    const exact = (list || []).filter(item => item.chapterId === chId);
+    if (exact.length > 0) return exact;
+    const bySub = (list || []).filter(item => item.subjectId === subId);
+    if (bySub.length > 0) return bySub;
+    return list || [];
+  }
 
-    panel.classList.remove('hidden');
-    badgeEl.textContent = `${b.shortLabel} · ACTIVE`;
-
-    const allTabs = [...window.OWLORA_FEATURES, { id: 'profile', badge: 'PROFILE', title: 'My Profile' }];
-    tabsEl.innerHTML = allTabs.map(t => `
-      <button type="button" class="ws-tab ${t.id === activeTool ? 'active' : ''}" onclick="OwloraApp.openFeature('${t.id}')">${esc(t.title)}</button>
-    `).join('');
+  function renderFinalResult(b, med, featMeta, sub, chList, ch, bodyEl) {
+    const subTitle = loc(sub.title, med);
+    const chTitle = loc(ch.title, med);
 
     if (activeTool === 'notes') {
-      titleEl.textContent = `${b.shortLabel} — Chapter Notes`;
-      bodyEl.innerHTML = `<div class="sub-grid">${b.notes.map(n => `
-        <div class="sub-card">
-          <span class="pill-badge lime">${esc(n.subject)}</span>
-          <h4>${esc(n.chapter)}</h4>
-          <p class="muted small">${esc(n.summary)}</p>
-        </div>`).join('')}</div>`;
-    } else if (activeTool === 'diagrams') {
-      const diag = b.diagrams[activeDiagramIdx] || b.diagrams[0];
-      titleEl.textContent = `${b.shortLabel} — Interactive 3D Diagrams`;
+      const chIdx = Math.max(0, chList.findIndex(c => c.id === ch.id));
+      const prevCh = chIdx > 0 ? chList[chIdx - 1] : null;
+      const nextCh = chIdx < chList.length - 1 ? chList[chIdx + 1] : null;
+      const secs = ch.sections && (ch.sections[med] || ch.sections.marathi || ch.sections.hindi || ch.sections.english);
+      const callout = ch.callout && (ch.callout[med] || ch.callout.marathi || ch.callout.hindi || ch.callout.english);
+
+      let modeHtml = '';
+      if (chapterMode === 'notes') {
+        if (Array.isArray(secs) && secs.length) {
+          modeHtml = secs.map(sec => `
+            <div class="reader-sec">
+              ${sec.heading ? `<h4 class="reader-sec-h">${esc(sec.heading)}</h4>` : ''}
+              ${(sec.paragraphs || []).map(p => `<p>${esc(p)}</p>`).join('')}
+              ${sec.table ? `
+                <div class="reader-table-wrap">
+                  <table class="reader-table">
+                    <thead><tr>${sec.table.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+                    <tbody>${sec.table.rows.map(r => `<tr>${r.map((cell, ci) => `<td${ci === 0 ? ' style="font-weight:700;"' : ''}>${esc(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
+                  </table>
+                </div>` : ''}
+              ${sec.bullets ? `<ul class="reader-bullets">${sec.bullets.map(bt => `<li>${esc(bt)}</li>`).join('')}</ul>` : ''}
+              ${(sec.afterParagraphs || []).map(p => `<p>${esc(p)}</p>`).join('')}
+            </div>`).join('') + (callout ? `<div class="reader-callout${callout.tone === 'green' ? ' green' : ''}"><strong>${esc(callout.label)}</strong> ${esc(callout.text)}</div>` : '');
+        } else {
+          modeHtml = `
+            <div class="reader-summary">${esc(loc(ch.summary, med))}</div>
+            <div class="reader-slot-note"><strong>Content Ready:</strong> Detailed chapter notes for <em>${esc(chTitle)}</em> appear cleanly here.</div>`;
+        }
+      } else if (chapterMode === 'video') {
+        modeHtml = `<div class="reader-summary"><strong>Video Lesson (${esc(ch.num)}):</strong> Ready for lecture video link for ${esc(chTitle)}.</div>`;
+      } else {
+        modeHtml = `
+          <div class="reader-summary"><strong>Audio Revision (${esc(ch.num)}):</strong> Spoken chapter lesson for ${esc(chTitle)}.</div>
+          <div style="margin-top:12px;"><button type="button" class="btn btn-black btn-xs" onclick="OwloraApp.playChapterAudio()">▶ Listen Chapter Notes</button></div>`;
+      }
       bodyEl.innerHTML = `
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-          ${b.diagrams.map((d, i) => `<button type="button" class="ws-tab ${i === activeDiagramIdx ? 'active' : ''}" onclick="OwloraApp.setDiagram(${i})">${esc(d.title)}</button>`).join('')}
+        <div class="step-nav-row">
+          <span class="pill-badge dark">${esc(subTitle)} · ${esc(ch.num)}</span>
+          <div class="mode-switch" style="margin-bottom:0;">
+            <button type="button" class="mode-btn ${chapterMode === 'notes' ? 'active' : ''}" onclick="OwloraApp.setChapterMode('notes')">Notes</button>
+            <button type="button" class="mode-btn ${chapterMode === 'video' ? 'active' : ''}" onclick="OwloraApp.setChapterMode('video')">Video</button>
+            <button type="button" class="mode-btn ${chapterMode === 'audio' ? 'active' : ''}" onclick="OwloraApp.setChapterMode('audio')">Audio</button>
+          </div>
         </div>
-        <div class="diagram-stage">
-          <div id="d3d-box" class="diagram-3d-box" style="transform:rotateX(${diagramRotX}deg) rotateY(${diagramRotY}deg) scale(${diagramZoom});">
-            <span class="pill-badge lime">${esc(diag.sub)}</span>
-            <h4 style="margin:8px 0;">${esc(diag.title)}</h4>
-            <svg viewBox="0 0 260 110" width="100%" height="110" aria-label="${esc(diag.title)}">
-              <rect x="10" y="10" width="240" height="90" rx="12" fill="#F4FBF0" stroke="#191A23" stroke-width="2"/>
-              <circle cx="70" cy="55" r="26" fill="#B9FF66" stroke="#191A23" stroke-width="2"/>
-              <path d="M96 55 L165 30 L215 55 L165 80 Z" fill="#FFFFFF" stroke="#191A23" stroke-width="2"/>
-              <circle cx="165" cy="55" r="8" fill="#191A23"/>
-            </svg>
-            <p class="small"><strong>Key Labels:</strong> ${esc(diag.labels.join(' · '))}</p>
-            <p class="muted small" style="margin-top:4px;"><strong>Exam Tip:</strong> ${esc(diag.tip)}</p>
+        <div class="reader-box">
+          <div class="reader-banner">
+            <div>
+              <div class="small" style="opacity:0.9;">${esc(ch.bookLabel ? loc(ch.bookLabel, med) : (subTitle + ' • ' + ch.num))}</div>
+              <h3>${esc(chTitle)}</h3>
+            </div>
+            ${ch.marks ? `<span class="reader-marks-pill">${esc(ch.marks)}</span>` : ''}
           </div>
-          <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:0.82rem;">
-            <label>Rotate Y <input type="range" min="-45" max="45" value="${diagramRotY}" oninput="OwloraApp.rotateDiagram(null,this.value,null)"></label>
-            <label>Rotate X <input type="range" min="-35" max="35" value="${diagramRotX}" oninput="OwloraApp.rotateDiagram(this.value,null,null)"></label>
-            <label>Zoom <input type="range" min="0.8" max="1.25" step="0.05" value="${diagramZoom}" oninput="OwloraApp.rotateDiagram(null,null,this.value)"></label>
-          </div>
+          ${modeHtml}
+        </div>
+        <div class="reader-footer">
+          ${prevCh ? `<button type="button" class="btn btn-outline btn-xs" onclick="OwloraApp.selectChapter('${esc(prevCh.id)}')">← ${esc(prevCh.num)}: ${esc(loc(prevCh.title, med))}</button>` : '<span></span>'}
+          ${nextCh ? `<button type="button" class="btn btn-lime btn-xs" onclick="OwloraApp.selectChapter('${esc(nextCh.id)}')">${esc(nextCh.num)}: ${esc(loc(nextCh.title, med))} →</button>` : '<span></span>'}
         </div>`;
-    } else if (activeTool === 'mindmaps') {
-      titleEl.textContent = `${b.shortLabel} — Mind Maps`;
-      bodyEl.innerHTML = `<div class="mindmap-tree">${b.mindmaps.map(m => `
-        <div class="mindmap-node">
-          <span class="pill-badge lime">MIND MAP</span>
-          <h4 style="margin-top:8px;">${esc(m.title)}</h4>
-          <ul>${m.branches.map(br => `<li>${esc(br)}</li>`).join('')}</ul>
-        </div>`).join('')}</div>`;
-    } else if (activeTool === 'audio') {
-      titleEl.textContent = `${b.shortLabel} — Audio Lessons`;
+      return;
+    }
+
+    if (activeTool === 'mindmaps') {
+      const items = pickItemsForChapter(b.mindmaps, sub.id, ch.id);
       bodyEl.innerHTML = `
-        <div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <strong>Playback Speed:</strong>
-          ${[0.85, 1, 1.25, 1.5].map(r => `<button type="button" class="ws-tab ${audioRate === r ? 'active' : ''}" onclick="OwloraApp.setAudioRate(${r})">${r}x</button>`).join('')}
-          <button type="button" class="btn btn-outline btn-xs" onclick="OwloraApp.stopAudio()">Stop Audio ⏹</button>
+        <div class="step-nav-row"><span class="pill-badge dark">${esc(subTitle)} · ${esc(ch.num)}: ${esc(chTitle)}</span></div>
+        <div class="mindmap-tree">${items.map(m => `
+          <div class="mindmap-node">
+            <span class="pill-badge lime">MIND MAP</span>
+            <h4 style="margin-top:8px;">${esc(m.title)}</h4>
+            ${m.center ? `<div class="mm-center">${esc(m.center)}</div>` : ''}
+            <ul>${m.branches.map(br => `<li>${esc(br)}</li>`).join('')}</ul>
+          </div>`).join('')}</div>`;
+      return;
+    }
+
+    if (activeTool === 'audio') {
+      const items = pickItemsForChapter(b.audio, sub.id, ch.id);
+      const curA = items[activeAudioIdx % items.length] || items[0];
+      bodyEl.innerHTML = `
+        <div class="step-nav-row"><span class="pill-badge dark">${esc(subTitle)} · ${esc(ch.num)}: ${esc(chTitle)}</span></div>
+        <div class="audio-hero">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="pill-badge lime">AUDIO PLAYER · ${audioRate}x</span>
+            <span class="small" style="color:#CBD0DB;">${esc(curA.duration)}</span>
+          </div>
+          <h4>${esc(curA.title)}</h4>
+          <p class="small" style="color:#CBD0DB;">${esc(curA.script)}</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn btn-lime btn-xs" onclick="OwloraApp.playCustomAudio(${activeAudioIdx})">▶ Play Audio</button>
+            ${[0.85, 1, 1.25, 1.5].map(r => `<button type="button" class="ws-tab ${audioRate === r ? 'active' : ''}" onclick="OwloraApp.setAudioRate(${r})">${r}x</button>`).join('')}
+            <button type="button" class="btn btn-outline btn-xs" onclick="OwloraApp.stopAudio()">Stop ⏹</button>
+          </div>
         </div>
-        <div class="sub-grid">${b.audio.map((a, idx) => `
-          <div class="sub-card">
+        <div class="sub-grid">${items.map((a, idx) => `
+          <div class="sub-card clickable" onclick="OwloraApp.playCustomAudio(${idx})">
             <span class="pill-badge lime">${esc(a.duration)}</span>
             <h4>${esc(a.title)}</h4>
-            <p class="muted small">${esc(a.script)}</p>
-            <button type="button" class="btn btn-black btn-xs" onclick="OwloraApp.playAudio(${idx})">▶ Listen Lesson</button>
+            <p class="muted small">${esc(a.desc || a.script)}</p>
+            <strong class="small">▶ Listen Lesson</strong>
           </div>`).join('')}</div>`;
-    } else if (activeTool === 'pyq') {
-      titleEl.textContent = `${b.shortLabel} — Past Board Papers (PYQs)`;
-      bodyEl.innerHTML = `<div class="sub-grid">${b.pyqs.map(p => `
-        <div class="sub-card">
-          <span class="pill-badge lime">${esc(p.year)}</span>
-          <h4>${esc(p.q)}</h4>
-          <p class="muted small"><strong>Solution:</strong> ${esc(p.a)}</p>
-        </div>`).join('')}</div>`;
-    } else if (activeTool === 'practice') {
-      titleEl.textContent = `${b.shortLabel} — Question Practice Arena`;
-      const score = b.mcqs.filter((q, i) => quizAnswers[b.key + '_' + i] === q.ans).length;
+      return;
+    }
+
+    if (activeTool === 'pyq') {
+      const items = pickItemsForChapter(b.pyqs, sub.id, ch.id);
       bodyEl.innerHTML = `
-        <p style="margin-bottom:12px;"><strong>Current Score: ${score} / ${b.mcqs.length}</strong></p>
-        <div style="display:grid;gap:12px;">${b.mcqs.map((q, qi) => {
-          const picked = quizAnswers[b.key + '_' + qi];
+        <div class="step-nav-row"><span class="pill-badge dark">${esc(subTitle)} · ${esc(ch.num)}: ${esc(chTitle)}</span></div>
+        <div class="sub-grid">${items.map(p => `
+          <div class="sub-card">
+            <div class="sub-card-top">
+              <span class="pill-badge lime">${esc(p.year)}</span>
+              ${p.subject ? `<span class="pill-badge dark">${esc(p.subject)}</span>` : ''}
+            </div>
+            <h4>${esc(p.q)}</h4>
+            <p class="muted small"><strong>Solution:</strong> ${esc(p.a)}</p>
+          </div>`).join('')}</div>`;
+      return;
+    }
+
+    if (activeTool === 'practice') {
+      const items = pickItemsForChapter(b.mcqs, sub.id, ch.id);
+      const score = items.filter((q, i) => quizAnswers[b.key + '_' + ch.id + '_' + i] === q.ans).length;
+      bodyEl.innerHTML = `
+        <div class="step-nav-row">
+          <span class="pill-badge dark">${esc(subTitle)} · ${esc(ch.num)}: ${esc(chTitle)}</span>
+          <span class="pill-badge lime">Score: ${score} / ${items.length}</span>
+        </div>
+        <div style="display:grid;gap:12px;">${items.map((q, qi) => {
+          const picked = quizAnswers[b.key + '_' + ch.id + '_' + qi];
           return `<div class="sub-card">
             <h4>Q${qi + 1}. ${esc(q.q)}</h4>
             <div style="display:grid;gap:6px;">
@@ -281,14 +417,102 @@
                   if (oi === q.ans) bg = '#B9FF66';
                   else if (oi === picked) bg = '#FFD6D6';
                 }
-                return `<button type="button" class="ws-tab" style="text-align:left;background:${bg};" onclick="OwloraApp.pickMcq(${qi},${oi})">${String.fromCharCode(65 + oi)}. ${esc(opt)}</button>`;
+                return `<button type="button" class="ws-tab" style="text-align:left;background:${bg};" onclick="OwloraApp.pickChapterMcq('${esc(ch.id)}',${qi},${oi})">${String.fromCharCode(65 + oi)}. ${esc(opt)}</button>`;
               }).join('')}
             </div>
             ${picked !== undefined ? `<p class="small"><strong>Explanation:</strong> ${esc(q.exp)}</p>` : ''}
           </div>`;
         }).join('')}</div>`;
-    } else if (activeTool === 'timer') {
-      titleEl.textContent = `${b.shortLabel} — Focus Study Timer`;
+    }
+  }
+
+  function renderFeatureScreen() {
+    const u = getUser();
+    const b = getBoard();
+    const med = getMedium();
+    const featMeta = window.OWLORA_FEATURES.find(f => f.id === activeTool) || { badge: 'STUDY', title: 'Study Workspace' };
+    const badgeEl = document.getElementById('workspace-badge');
+    const titleEl = document.getElementById('workspace-title');
+    const backBtn = document.getElementById('fs-back-btn');
+    const medWrap = document.getElementById('workspace-med-wrap');
+    const bodyEl = document.getElementById('workspace-body');
+    if (!u || !activeTool || !bodyEl) return;
+
+    const showMed = DRILL_TOOLS.includes(activeTool) || activeTool === 'diagrams';
+    if (medWrap) medWrap.classList.toggle('hidden', !showMed);
+
+    if (activeTool === 'diagrams') {
+      renderDiagramsScreen(med, badgeEl, titleEl, backBtn, bodyEl);
+      return;
+    }
+
+    if (DRILL_TOOLS.includes(activeTool)) {
+      const subs = b.noteSubjects || [];
+      if (toolStep === 'subjects') {
+        badgeEl.textContent = featMeta.badge + ' · STEP 1: SUBJECTS';
+        titleEl.textContent = featMeta.title + ' — Select Subject';
+        backBtn.textContent = '← Back to Features';
+        bodyEl.innerHTML = `
+          <div class="sub-grid">${subs.map(s => `
+            <div class="sub-card clickable" onclick="OwloraApp.selectSubject('${s.id}')">
+              <div>
+                <div class="sub-card-top">
+                  <span class="pill-badge lime">${esc(s.badge)}</span>
+                  <span class="pill-badge dark">${esc(s.tag)}</span>
+                </div>
+                <h4 style="margin:10px 0 6px;">${esc(loc(s.title, med))}</h4>
+                <p class="muted small">${esc(loc(s.desc, med))}</p>
+              </div>
+              <strong class="small" style="margin-top:8px;">Open Chapters →</strong>
+            </div>`).join('')}</div>`;
+        return;
+      }
+
+      const sub = subs.find(s => s.id === activeSubjectId) || subs[0];
+      if (!activePartId || !sub.chapters[activePartId]) activePartId = sub.parts[0].id;
+      const chList = sub.chapters[activePartId] || [];
+
+      if (toolStep === 'chapters') {
+        badgeEl.textContent = featMeta.badge + ' · STEP 2: BOOKS & CHAPTERS';
+        titleEl.textContent = loc(sub.title, med);
+        backBtn.textContent = '← Back to Subjects';
+        bodyEl.innerHTML = `
+          <div class="part-grid">
+            ${sub.parts.map(p => {
+              const cnt = (sub.chapters[p.id] || []).length;
+              return `<button type="button" class="part-card ${p.id === activePartId ? 'active' : ''}" onclick="OwloraApp.setPart('${p.id}')">
+                <strong>${esc(loc(p.label, med))}</strong>
+                <small>${cnt} ${cnt === 1 ? 'Chapter' : 'Chapters'}</small>
+              </button>`;
+            }).join('')}
+          </div>
+          <div class="sub-grid">${chList.map(c => `
+            <div class="sub-card clickable" onclick="OwloraApp.selectChapter('${c.id}')">
+              <div>
+                <div class="sub-card-top">
+                  <span class="pill-badge lime">${esc(c.num)}</span>
+                  ${c.marks ? `<span class="pill-badge dark">${esc(c.marks)}</span>` : ''}
+                </div>
+                <h4 style="margin:8px 0 6px;">${esc(loc(c.title, med))}</h4>
+                <p class="muted small">${esc(loc(c.summary, med))}</p>
+              </div>
+              <strong class="small">Open Chapter →</strong>
+            </div>`).join('')}</div>`;
+        return;
+      }
+
+      const ch = chList.find(c => c.id === activeChapterId) || chList[0];
+      badgeEl.textContent = featMeta.badge + ' · FINAL RESULT';
+      titleEl.textContent = loc(ch.title, med);
+      backBtn.textContent = '← Back to Chapters';
+      renderFinalResult(b, med, featMeta, sub, chList, ch, bodyEl);
+      return;
+    }
+
+    backBtn.textContent = '← Back to Features';
+    if (activeTool === 'timer') {
+      badgeEl.textContent = 'FOCUS LOCK';
+      titleEl.textContent = 'Study Timer';
       const mm = String(Math.floor(timerSecs / 60)).padStart(2, '0');
       const ss = String(timerSecs % 60).padStart(2, '0');
       const times = JSON.parse(localStorage.getItem(TIME_KEY) || '{}');
@@ -302,33 +526,34 @@
             <select id="ws-timer-sub" class="input-box">${b.subjects.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('')}</select>
           </div>
           <button type="button" class="btn btn-black" onclick="OwloraApp.startTimer()">Start Focus Session 🔒</button>
-          <div style="margin-top:16px;text-align:left;">
-            <strong>Tracked Minutes (${esc(b.pillCode)}):</strong>
+          <div style="margin-top:18px;text-align:left;">
+            <strong>Tracked Subject Study Time:</strong>
             <div class="sub-grid" style="margin-top:8px;">
               ${b.subjects.map(s => `<div class="sub-card"><strong>${esc(s)}</strong><span>${Math.floor((times[s] || 0) / 60)} min studied</span></div>`).join('')}
             </div>
           </div>
         </div>`;
     } else if (activeTool === 'ai') {
-      titleEl.textContent = `OWLORA AI Teacher (${b.shortLabel})`;
+      badgeEl.textContent = 'AI TEACHER';
+      titleEl.textContent = 'OWLORA AI Tutor';
       bodyEl.innerHTML = `
         <div class="chat-box">
           <div id="ai-chat-log" class="chat-log">
-            <div class="chat-msg ai">Namaste ${esc(u.name)}! Main aapka <strong>OWLORA AI</strong> hoon (${esc(b.shortLabel)}). Kisi bhi Maths, Science ya Board question ke baare mein poochiye!</div>
+            <div class="chat-msg ai">Namaste ${esc(u.name)}! Main aapka <strong>OWLORA AI</strong> hoon. Kisi bhi Maths, Science ya Board question ke baare mein poochiye!</div>
             ${chatHistory.map(m => `<div class="chat-msg ${m.role}">${esc(m.text)}</div>`).join('')}
           </div>
           <div class="chat-input-row">
-            <input type="text" id="ai-chat-input" class="input-box" placeholder="Ask a question about ${esc(b.subjects[0])}..." onkeydown="if(event.key==='Enter') OwloraApp.sendAi()">
+            <input type="text" id="ai-chat-input" class="input-box" placeholder="Ask a question..." onkeydown="if(event.key==='Enter') OwloraApp.sendAi()">
             <button type="button" class="btn btn-lime btn-xs" onclick="OwloraApp.sendAi()">Send →</button>
           </div>
         </div>`;
     } else if (activeTool === 'profile') {
-      titleEl.textContent = 'Student Profile & Board Details';
+      badgeEl.textContent = 'PROFILE';
+      titleEl.textContent = 'Student Profile';
       bodyEl.innerHTML = `
         <div class="sub-card">
           <h3>${esc(u.name)}</h3>
           <p class="small"><strong>Email:</strong> ${esc(u.email)} · <strong>Age:</strong> ${esc(u.age || '—')}</p>
-          <p class="small"><strong>Active State Board:</strong> ${esc(b.shortLabel)}</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
             <button type="button" class="btn btn-lime btn-xs" onclick="OwloraApp.setBoard('maharashtra')">Maharashtra Board</button>
             <button type="button" class="btn btn-lime btn-xs" onclick="OwloraApp.setBoard('rajasthan')">Rajasthan Board (RBSE)</button>
@@ -339,14 +564,26 @@
   }
 
   window.OwloraApp = {
-    goHome() { window.scrollTo({ top: 0, behavior: 'smooth' }); },
-    scrollToSection(id) {
+    goHome() {
+      activeTool = null;
+      toolStep = 'subjects';
+      renderUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    goHomeSection(id) {
+      activeTool = null;
+      renderUI();
       const el = document.getElementById(id);
       if (el) el.scrollIntoView({ behavior: 'smooth' });
     },
     toggleMobileMenu() {
       const d = document.getElementById('mobile-nav-drawer');
       if (d) d.classList.toggle('hidden');
+    },
+    setMedium(m) {
+      const val = (m === 'hindi' || m === 'marathi') ? m : 'english';
+      localStorage.setItem(MED_KEY, val);
+      renderUI();
     },
     openAuth(mode = 'signup') {
       const m = document.getElementById('auth-modal');
@@ -372,14 +609,8 @@
         btn.classList.toggle('active', btn.dataset.val === norm);
       });
       const note = document.getElementById(`${prefix}-course-note`);
-      if (note) note.innerHTML = `Selected: <strong>${esc(window.OWLORA_BOARDS[norm].shortLabel)}</strong>`;
-    },
-    selectBoardCard(key) {
-      if (getUser()) this.setBoard(key);
-      else {
-        this.pickFormBoard('su', key);
-        this.openAuth('signup');
-      }
+      const label = norm === 'rajasthan' ? 'Rajasthan Board (RBSE)' : 'Maharashtra Board (SSC)';
+      if (note) note.innerHTML = `Selected: <strong>${esc(label)}</strong>`;
     },
     async handleSignUp() {
       const name = document.getElementById('su-name').value.trim();
@@ -413,11 +644,11 @@
         }
       }
 
+      if (boardKey === 'rajasthan' && !localStorage.getItem(MED_KEY)) localStorage.setItem(MED_KEY, 'hindi');
       saveUser({ id: uid, name, email, age, state_board: boardKey, board: boardCfg.name });
       this.closeAuth();
       renderUI();
-      this.openFeature('notes');
-      showToast(`Welcome ${name}! ${boardCfg.shortLabel} unlocked.`);
+      showToast(`Welcome ${name}! All features unlocked.`);
     },
     async handleSignIn() {
       const nameVal = document.getElementById('si-name').value.trim();
@@ -457,14 +688,14 @@
       saveUser({ id: uid, name: finalName, email, age: finalAge, state_board: boardKey, board: boardCfg.name });
       this.closeAuth();
       renderUI();
-      this.openFeature('notes');
-      showToast(`Signed in! ${boardCfg.shortLabel} loaded.`);
+      showToast(`Signed in! Features unlocked.`);
     },
     async signOut() {
       const client = await initSupabase();
       if (client) { try { await client.auth.signOut(); } catch (e) {} }
       saveUser(null);
-      this.closeWorkspace();
+      activeTool = null;
+      toolStep = 'subjects';
       renderUI();
       showToast('Signed out.');
     },
@@ -479,12 +710,12 @@
         saveUser(u);
         if (sbClient) sbClient.auth.updateUser({ data: { state_board: norm, board: cfg.name } }).catch(() => {});
       }
-      activeDiagramIdx = 0;
+      toolStep = 'subjects';
+      activeSubjectId = '';
+      activePartId = '';
+      activeChapterId = '';
       renderUI();
-      showToast(`Switched to ${cfg.shortLabel}`);
-    },
-    toggleBoard() {
-      this.setBoard(getActiveBoardKey() === 'rajasthan' ? 'maharashtra' : 'rajasthan');
+      showToast('Curriculum updated.');
     },
     guardedAction(toolId) {
       if (!getUser()) {
@@ -498,44 +729,120 @@
     openFeature(toolId) {
       if (!getUser()) return this.guardedAction(toolId);
       activeTool = toolId;
-      renderWorkspaceBody();
-      this.scrollToSection('workspace-anchor');
+      toolStep = 'subjects';
+      activeSubjectId = '';
+      activePartId = '';
+      activeChapterId = '';
+      diagStep = 'list';
+      diagCategory = 'all';
+      diagQuery = '';
+      renderUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    closeWorkspace() {
-      activeTool = null;
-      const p = document.getElementById('workspace-panel');
-      if (p) p.classList.add('hidden');
+    stepBack() {
+      if (activeTool === 'diagrams' && diagStep === 'viewer') {
+        diagStep = 'list';
+        renderUI();
+        return;
+      }
+      if (DRILL_TOOLS.includes(activeTool)) {
+        if (toolStep === 'result') {
+          toolStep = 'chapters';
+          renderUI();
+          return;
+        }
+        if (toolStep === 'chapters') {
+          toolStep = 'subjects';
+          renderUI();
+          return;
+        }
+      }
+      this.goHome();
     },
-    setDiagram(idx) { activeDiagramIdx = idx; renderWorkspaceBody(); },
-    rotateDiagram(rx, ry, z) {
-      if (rx !== null) diagramRotX = Number(rx);
-      if (ry !== null) diagramRotY = Number(ry);
-      if (z !== null) diagramZoom = Number(z);
-      const box = document.getElementById('d3d-box');
-      if (box) box.style.transform = `rotateX(${diagramRotX}deg) rotateY(${diagramRotY}deg) scale(${diagramZoom})`;
+    selectSubject(subId) {
+      activeSubjectId = subId;
+      const sub = (getBoard().noteSubjects || []).find(s => s.id === subId);
+      activePartId = sub && sub.parts[0] ? sub.parts[0].id : '';
+      toolStep = 'chapters';
+      renderUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    setAudioRate(r) { audioRate = r; renderWorkspaceBody(); },
-    playAudio(idx) {
-      const a = getBoard().audio[idx];
-      if (!a || !('speechSynthesis' in window)) {
+    setPart(pid) { activePartId = pid; renderUI(); },
+    selectChapter(cid) {
+      activeChapterId = cid;
+      chapterMode = 'notes';
+      activeAudioIdx = 0;
+      toolStep = 'result';
+      renderUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    setChapterMode(m) { chapterMode = m; renderUI(); },
+    setDiagramCategory(cat) {
+      diagCategory = cat || 'all';
+      renderUI();
+    },
+    setDiagramSearch(val) {
+      diagQuery = String(val || '');
+      const grid = document.getElementById('diag-results-grid');
+      if (grid) grid.innerHTML = renderDiagramCardsHtml(getMedium());
+      else renderUI();
+    },
+    clearDiagramSearch() {
+      diagCategory = 'all';
+      diagQuery = '';
+      renderUI();
+    },
+    open3dDiagram(id) {
+      activeDiagId = id;
+      diagStep = 'viewer';
+      renderUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    setAudioRate(r) { audioRate = r; renderUI(); },
+    speakText(text) {
+      if (!('speechSynthesis' in window)) {
         showToast('Audio speech synthesis is not supported in this browser.');
         return;
       }
       window.speechSynthesis.cancel();
-      const utt = new SpeechSynthesisUtterance(a.script);
+      const utt = new SpeechSynthesisUtterance(text);
+      const med = getMedium();
+      utt.lang = med === 'marathi' ? 'mr-IN' : (med === 'hindi' ? 'hi-IN' : 'en-IN');
       utt.rate = audioRate;
       window.speechSynthesis.speak(utt);
-      showToast(`Playing: ${a.title}`);
+    },
+    playChapterAudio() {
+      const b = getBoard();
+      const med = getMedium();
+      const sub = (b.noteSubjects || []).find(s => s.id === activeSubjectId) || (b.noteSubjects || [])[0];
+      const list = (sub && sub.chapters[activePartId]) || [];
+      const ch = list.find(c => c.id === activeChapterId) || list[0];
+      if (!ch) return;
+      const secs = ch.sections && (ch.sections[med] || ch.sections.marathi || ch.sections.hindi || ch.sections.english);
+      const speechBody = Array.isArray(secs) && secs.length
+        ? loc(ch.title, med) + '. ' + secs.map(s => (s.heading ? s.heading + '. ' : '') + (s.paragraphs || []).concat(s.bullets || [], s.afterParagraphs || []).join(' ')).join(' ')
+        : loc(ch.summary, med);
+      this.speakText(speechBody);
+      showToast('Playing: ' + loc(ch.title, med));
+    },
+    playCustomAudio(idx) {
+      const items = pickItemsForChapter(getBoard().audio, activeSubjectId, activeChapterId);
+      if (!items.length) return;
+      activeAudioIdx = idx % items.length;
+      const a = items[activeAudioIdx];
+      renderUI();
+      this.speakText(a.script);
+      showToast('Playing: ' + a.title);
     },
     stopAudio() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); },
-    pickMcq(qi, oi) {
-      quizAnswers[getActiveBoardKey() + '_' + qi] = oi;
-      renderWorkspaceBody();
+    pickChapterMcq(chId, qi, oi) {
+      quizAnswers[getActiveBoardKey() + '_' + chId + '_' + qi] = oi;
+      renderUI();
     },
     setPreset(mins) {
       timerMins = mins;
       timerSecs = mins * 60;
-      renderWorkspaceBody();
+      renderUI();
     },
     startTimer() {
       const sub = document.getElementById('ws-timer-sub').value;
@@ -562,19 +869,21 @@
       clearInterval(timerId);
       timerSecs = timerMins * 60;
       document.getElementById('focus-lock-overlay').classList.add('hidden');
-      renderWorkspaceBody();
+      renderUI();
     },
     async sendAi() {
       const inp = document.getElementById('ai-chat-input');
-      const log = document.getElementById('ai-chat-log');
       if (!inp || !inp.value.trim()) return;
       const q = inp.value.trim();
       inp.value = '';
       chatHistory.push({ role: 'user', text: q });
       chatHistory.push({ role: 'ai', text: 'Thinking...' });
-      renderWorkspaceBody();
+      renderUI();
       const b = getBoard();
+      const med = getMedium();
       const aiIdx = chatHistory.length - 1;
+      const firstSub = (b.noteSubjects && b.noteSubjects[0]) || null;
+      const firstPart = firstSub ? Object.values(firstSub.chapters)[0][0] : null;
 
       try {
         const res = await fetch('/api/ai/chat', {
@@ -583,8 +892,8 @@
           body: JSON.stringify({
             messages: [{ role: 'user', content: q }],
             subject: b.shortLabel,
-            chapter: b.notes[0].chapter,
-            language: b.key === 'rajasthan' ? 'hindi' : 'english'
+            chapter: firstPart ? loc(firstPart.title, med) : 'Board Syllabus',
+            language: med
           })
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -614,9 +923,13 @@
         }
         if (!txt) throw new Error('Empty stream');
       } catch (err) {
-        const hit = b.notes.find(n => (n.chapter + ' ' + n.summary).toLowerCase().includes(q.toLowerCase().split(' ')[0])) || b.notes[0];
-        chatHistory[aiIdx].text = `📚 ${b.shortLabel} Guidance (${hit.chapter}):\n\n${hit.summary}`;
-        renderWorkspaceBody();
+        const allCh = (b.noteSubjects || []).flatMap(s => Object.values(s.chapters).flat());
+        const word = q.toLowerCase().split(/\s+/)[0] || '';
+        const hit = allCh.find(c => (loc(c.title, med) + ' ' + loc(c.summary, med)).toLowerCase().includes(word)) || allCh[0];
+        chatHistory[aiIdx].text = hit
+          ? `📚 ${loc(hit.title, med)}:\n\n${loc(hit.summary, med)}`
+          : `📚 Ask about Science, Maths, SST, Hindi or English!`;
+        renderUI();
       }
       const finalLog = document.getElementById('ai-chat-log');
       if (finalLog) finalLog.scrollTop = finalLog.scrollHeight;
@@ -626,8 +939,32 @@
     }
   };
 
+  function applyLocalPreviewParam() {
+    const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+    if (!isLocal) return false;
+    const params = new URLSearchParams(window.location.search);
+    const prev = params.get('preview');
+    if (prev !== 'rajasthan' && prev !== 'maharashtra') return false;
+    const key = normBoard(prev);
+    const cfg = window.OWLORA_BOARDS[key];
+    saveUser({
+      id: 'local_preview_' + key,
+      name: 'Student Preview',
+      email: 'preview@localhost',
+      age: 15,
+      state_board: key,
+      board: cfg.name
+    });
+    localStorage.setItem(MED_KEY, key === 'rajasthan' ? 'hindi' : 'marathi');
+    activeTool = params.get('tool') || null;
+    toolStep = 'subjects';
+    return true;
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
+    const previewed = applyLocalPreviewParam();
     renderUI();
     initSupabase();
+    if (previewed) showToast('Preview ready — click any feature card!');
   });
 })();
