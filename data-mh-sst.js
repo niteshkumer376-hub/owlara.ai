@@ -240,3 +240,7 @@ window.OWLORA_MH_SST = {
         english: 'Tip: Short notes often ask about Warli Painting, Chitrakathi of Pinguli, or Indo-Gothic architecture (CSMT).'
       }
     },
+      ],
+  polsci: []
+};
+
