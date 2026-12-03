@@ -184,7 +184,7 @@ window.OWLORA_BOARDS = {
     key: 'maharashtra',
     name: 'SSC Board',
     shortLabel: 'Class 10 (SSC)',
-    subjects: ['Science & Technology', 'Mathematics', 'Social Science (SST)', 'Hindi (कुमारभारती)', 'English (Kumarbharati)'],
+    subjects: ['Science & Technology', 'Mathematics', 'Social Science (SST)', 'मराठी (कुमारभारती)', 'Hindi (लोकभारती)', 'English (Kumarbharati)'],
     noteSubjects: [
       {
         id: 'science', badge: '२ भाग · २० प्रकरणे', tag: 'विज्ञान · SCIENCE',
@@ -208,51 +208,86 @@ window.OWLORA_BOARDS = {
         }
       },
       {
-        id: 'maths', badge: 'PART 1 & 2', tag: 'MATHS',
-        title: { english: 'Mathematics (Algebra & Geometry)', marathi: 'गणित (बीजगणित आणि भूमिती)', hindi: 'गणित (बीजगणित व भूमिति)' },
-        desc: { english: 'Linear equations, Quadratic equations, BPT, Circle theorems & formulas.', marathi: 'दोन चलांतील रेषीय समीकरणे, वर्गसमीकरणे, समरूपता व महत्त्वाची सूत्रे.', hindi: 'रैखिक समीकरण, द्विघात समीकरण, समरूपता व सूत्र।' },
+        id: 'maths', badge: '२ भाग · १३ प्रकरणे', tag: 'गणित · MATHS',
+        title: { english: 'Mathematics (Algebra & Geometry)', marathi: 'गणित (भाग १ बीजगणित आणि भाग २ भूमिती)', hindi: 'गणित (बीजगणित व भूमिति)' },
+        desc: { english: 'Algebra Part 1 (6 Ch: Linear/Quadratic Eq, AP, GST/Shares, Probability, Stats) & Geometry Part 2 (7 Ch).', marathi: 'गणित भाग १ बीजगणित (६ प्रकरणे) आणि गणित भाग २ भूमिती (७ प्रकरणे) सविस्तर सूत्रे व प्रमेये.', hindi: 'बीजगणित (6 पाठ) और भूमिति (7 पाठ) सूत्र व प्रमेय।' },
         parts: [
-          { id: 'alg', label: { english: 'Part 1 · Algebra', marathi: 'गणित भाग १ · बीजगणित', hindi: 'भाग 1 · बीजगणित' } },
-          { id: 'geom', label: { english: 'Part 2 · Geometry & Formulas', marathi: 'गणित भाग २ · भूमिती व सूत्रे', hindi: 'भाग 2 · भूमिति व सूत्र' } }
+          { id: 'alg', label: { english: 'Part 1 · Algebra (6 Ch)', marathi: 'गणित भाग १ · बीजगणित (६ प्रकरणे)', hindi: 'भाग 1 · बीजगणित' } },
+          { id: 'geom', label: { english: 'Part 2 · Geometry (7 Ch)', marathi: 'गणित भाग २ · भूमिती (७ प्रकरणे)', hindi: 'भाग 2 · भूमिति' } }
         ],
         chapters: {
-          alg: [
-            { id: 'mh_m1_1', num: 'Ch 1', title: { english: 'Linear Equations in Two Variables', marathi: 'दोन चलांतील रेषीय समीकरणे', hindi: 'दो चरांक वाले रेखीय समीकरण' }, summary: { english: 'ax + by = c. Cramer’s Rule: x = Dx/D, y = Dy/D (D ≠ 0), determinant method & graphical solution.', marathi: 'ax + by = c, क्रेमरची पद्धती: x = Dx/D, y = Dy/D (D ≠ 0), निश्चयक आणि आलेख पद्धती.', hindi: 'क्रेमर पद्धति: x = Dx/D, y = Dy/D (D ≠ 0) एवं आलेख विधि।' } }
-          ],
-          geom: [
-            { id: 'mh_m2_1', num: 'Ch 1–5', title: { english: 'Similarity, Pythagoras & Coordinate Geometry', marathi: 'समरूपता, पायथागोरस व निर्देशक भूमिती', hindi: 'समरूपता, पाइथागोरस व निर्देशांक' }, summary: { english: 'BPT AP/PB = AQ/QC, AC² = AB² + BC², Distance formula √((x2-x1)²+(y2-y1)²), Sin²θ + Cos²θ = 1.', marathi: 'प्रमाणाचे मूलभूत प्रमेय, पायथागोरस प्रमेय, अंतराचे सूत्र व त्रिकोणमिती सूत्रे.', hindi: 'समानुपात का मूलभूत प्रमेय, पाइथागोरस प्रमेय एवं दूरी सूत्र।' } }
-          ]
+          alg: window.OWLORA_MH_MATHS_P1 || [],
+          geom: window.OWLORA_MH_MATHS_P2 || []
         }
       },
       {
-        id: 'sst', badge: 'HISTORY · GEO · POL', tag: 'SST',
-        title: { english: 'Social Science (SST)', marathi: 'सामाजिक शास्त्र (इतिहास व भूगोल)', hindi: 'सामाजिक विज्ञान' },
-        desc: { english: 'Historiography, Indian Heritage, Political Science & Geography.', marathi: 'इतिहासलेखन, राज्यशास्त्र आणि भूगोल प्रकरणे.', hindi: 'इतिहास, राजनीति शास्त्र एवं भूगोल।' },
+        id: 'sst', badge: 'इतिहास · राज्यशास्त्र · भूगोल · २३ पाठ', tag: 'सामाजिक शास्त्र · SST',
+        title: { english: 'Social Science (History, Pol. Sci & Geography)', marathi: 'सामाजिक शास्त्र (इतिहास, राज्यशास्त्र व भूगोल)', hindi: 'सामाजिक विज्ञान (इतिहास, नागरिक व भूगोल)' },
+        desc: { english: 'History Part 1 (9 Ch), Political Science Part 2 (5 Ch) & Geography (9 Ch — India vs Brazil comparison).', marathi: 'इतिहास भाग १ (९ प्रकरणे), राज्यशास्त्र भाग २ (५ प्रकरणे) आणि भूगोल भाग ३ (९ प्रकरणे — भारत व ब्राझील).', hindi: 'इतिहास (9 पाठ), राजनीति शास्त्र (5 पाठ) एवं भूगोल (9 पाठ)।' },
         parts: [
-          { id: 'hist', label: { english: 'History & Pol. Sci', marathi: 'इतिहास व राज्यशास्त्र', hindi: 'इतिहास व नागरिक' } },
-          { id: 'geo', label: { english: 'Geography', marathi: 'भूगोल', hindi: 'भूगोल' } }
+          { id: 'hist', label: { english: 'Part 1 · History (9 Ch)', marathi: 'भाग १ · इतिहास (९ प्रकरणे)', hindi: 'भाग 1 · इतिहास' } },
+          { id: 'pol', label: { english: 'Part 2 · Political Science (5 Ch)', marathi: 'भाग २ · राज्यशास्त्र (५ प्रकरणे)', hindi: 'भाग 2 · राजनीति शास्त्र' } },
+          { id: 'geo', label: { english: 'Part 3 · Geography (9 Ch)', marathi: 'भाग ३ · भूगोल (९ प्रकरणे)', hindi: 'भाग 3 · भूगोल (9 पाठ)' } }
         ],
         chapters: {
-          hist: [{ id: 'mh_ss_1', num: 'Ch 1', title: { english: 'Historiography & Applied History', marathi: 'इतिहासलेखन आणि उपयोजित इतिहास', hindi: 'इतिहास लेखन व उपयोजित इतिहास' }, summary: { english: 'Modern historiography, oral/written/material sources & cultural heritage preservation.', marathi: 'आधुनिक इतिहासलेखन परंपरा आणि सांस्कृतिक वारसा जतन.', hindi: 'आधुनिक इतिहास लेखन परंपरा एवं सांस्कृतिक विरासत संरक्षण।' } }],
-          geo: [{ id: 'mh_ss_g1', num: 'Ch 2', title: { english: 'Location & Physiography', marathi: 'स्थान व विस्तार आणि प्राकृतिक रचना', hindi: 'स्थान एवं प्राकृतिक संरचना' }, summary: { english: 'Comparative study of hemispheres, rivers, climate & population.', marathi: 'भारत व ब्राझील तुलनात्मक स्थान, नद्या, हवामान व लोकसंख्या.', hindi: 'अक्षांश-देशांतर, नदियाँ, जलवायु एवं जनसंख्या।' } }]
+          hist: (window.OWLORA_MH_SST && window.OWLORA_MH_SST.history) || [],
+          pol: (window.OWLORA_MH_SST && window.OWLORA_MH_SST.polsci) || [],
+          geo: window.OWLORA_MH_GEO || []
         }
       },
       {
-        id: 'hindi', badge: 'कुमारभारती', tag: 'HINDI',
-        title: { english: 'Hindi (कुमारभारती)', marathi: 'हिंदी (कुमारभारती)', hindi: 'हिंदी (कुमारभारती)' },
-        desc: { english: 'इकाई 1, इकाई 2 एवं व्याकरण-रचना.', marathi: 'पहिली व दुसरी घटक चाचणी व व्याकरण-रचना.', hindi: 'इकाई 1, इकाई 2 एवं परिशिष्ट व्याकरण।' },
-        parts: [{ id: 'u1', label: { english: 'इकाई 1 व 2', marathi: 'इकाई 1 व 2', hindi: 'इकाई 1 व 2' } }],
+        id: 'marathi', badge: 'कुमारभारती · ४ भाग + व्याकरण/लेखन', tag: 'मराठी · MARATHI',
+        title: { english: 'Marathi Kumarbharati (First Language)', marathi: 'मराठी कुमारभारती (प्रथम भाषा)', hindi: 'मराठी (कुमारभारती)' },
+        desc: { english: '80-mark blueprint, Units 1–4 (20 Lessons + 4 Sthulwachan), Grammar (16M) & Writing Skills (24M).', marathi: '८० गुणांचा आराखडा, भाग १ ते ४ (२० पाठ + ४ स्थूलवाचन), व्याकरण (१६ गुण) व उपयोजित लेखन (२४ गुण).', hindi: '80 अंक प्रारूप, भाग 1 से 4, व्याकरण व उपयोजित लेखन।' },
+        parts: [
+          { id: 'u1', label: { english: 'Unit 1 (Lessons 1–5)', marathi: 'भाग १ (पाठ १–५ व स्थूलवाचन)', hindi: 'भाग 1 (पाठ 1–5)' } },
+          { id: 'u2', label: { english: 'Unit 2 (Lessons 6–10)', marathi: 'भाग २ (पाठ ६–१० व स्थूलवाचन)', hindi: 'भाग 2 (पाठ 6–10)' } },
+          { id: 'u3', label: { english: 'Unit 3 (Lessons 11–15)', marathi: 'भाग ३ (पाठ ११–१५ व स्थूलवाचन)', hindi: 'भाग 3 (पाठ 11–15)' } },
+          { id: 'u4', label: { english: 'Unit 4 (Lessons 16–20)', marathi: 'भाग ४ (पाठ १६–२० व स्थूलवाचन)', hindi: 'भाग 4 (पाठ 16–20)' } },
+          { id: 'gram', label: { english: 'Blueprint, Grammar & Writing', marathi: 'आराखडा, व्याकरण व लेखन', hindi: 'प्रारूप, व्याकरण व लेखन' } }
+        ],
         chapters: {
-          u1: [{ id: 'mh_hi_1', num: 'पाठ 1', title: { english: 'भारत महिमा व उपयोजित लेखन', marathi: 'भारत महिमा व उपयोजित लेखन', hindi: 'भारत महिमा एवं पत्र/निबंध लेखन' }, summary: { english: 'जयशंकर प्रसाद काव्य सारांश एवं औपचारिक पत्र लेखन प्रारूप।', marathi: 'जयशंकर प्रसाद काव्य सारांश आणि औपचारिक पत्र लेखन नमुना.', hindi: 'काव्य भावार्थ तथा उपयोजित हिंदी लेखन।' } }]
+          u1: (window.OWLORA_MH_MARATHI && window.OWLORA_MH_MARATHI.u1) || [],
+          u2: (window.OWLORA_MH_MARATHI && window.OWLORA_MH_MARATHI.u2) || [],
+          u3: (window.OWLORA_MH_MARATHI && window.OWLORA_MH_MARATHI.u3) || [],
+          u4: (window.OWLORA_MH_MARATHI && window.OWLORA_MH_MARATHI.u4) || [],
+          gram: (window.OWLORA_MH_MARATHI && window.OWLORA_MH_MARATHI.gram) || []
         }
       },
       {
-        id: 'english', badge: 'KUMARBHARATI', tag: 'ENGLISH',
-        title: { english: 'English (Kumarbharati)', marathi: 'English (मराठी व इंग्रजी मार्गदर्शन)', hindi: 'English (Kumarbharati)' },
-        desc: { english: 'Prose, Poems, Appreciation & Grammar Writing Skills.', marathi: 'गद्य, कविता रसग्रहण (Appreciation) आणि लेखन कौशल्य.', hindi: 'गद्य, कविता सराहना एवं व्याकरण कौशल।' },
-        parts: [{ id: 'u1', label: { english: 'Units 1–5', marathi: 'Units 1–5', hindi: 'इकाई 1–5' } }],
+        id: 'hindi', badge: 'लोकभारती · २१ पाठ + व्याकरण/रचना', tag: 'हिंदी · HINDI',
+        title: { english: 'Hindi Lokbharati (Maharashtra SSC)', marathi: 'हिंदी लोकभारती (प्रथम व द्वितीय इकाई)', hindi: 'हिंदी (लोकभारती — संपूर्ण अभ्यास)' },
+        desc: { english: 'Unit 1 (11 Ch), Unit 2 (10 Ch), 80-mark Exam Pattern, Language Study (14M) & Writing Skills (26M).', marathi: 'प्रथम इकाई (११ पाठ), द्वितीय इकाई (१० पाठ), ८० गुण आराखडा, व्याकरण (१४) व रचना विभाग (२६).', hindi: 'प्रथम व द्वितीय इकाई (21 पाठ), अंक विभाजन, भाषा अध्ययन व रचना विभाग।' },
+        parts: [
+          { id: 'u1', label: { english: 'Unit 1 (11 Ch)', marathi: 'प्रथम इकाई (११ पाठ)', hindi: 'प्रथम इकाई (11 पाठ)' } },
+          { id: 'u2', label: { english: 'Unit 2 (10 Ch)', marathi: 'द्वितीय इकाई (१० पाठ)', hindi: 'द्वितीय इकाई (10 पाठ)' } },
+          { id: 'gram', label: { english: 'Pattern & Grammar (14M)', marathi: 'आराखडा व व्याकरण (१४)', hindi: 'प्रारूप व व्याकरण (14)' } },
+          { id: 'write', label: { english: 'Writing Skills (26M)', marathi: 'रचना विभाग (२६ अंक)', hindi: 'रचना विभाग (26 अंक)' } }
+        ],
         chapters: {
-          u1: [{ id: 'mh_en_1', num: 'Unit 1.2', title: { english: "The Thief's Story & Poem Appreciation", marathi: "The Thief's Story आणि Poem Appreciation", hindi: "The Thief's Story व कविता रसग्रहण" }, summary: { english: 'Hari Singh & Anil character sketch; 5-mark board poem appreciation format.', marathi: 'हरि सिंग व अनिल व्यक्तिचित्रण आणि ५ गुणांचे कविता रसग्रहण.', hindi: 'हरि सिंह व अनिल चरित्र-चित्रण तथा कविता रसग्रहण प्रारूप।' } }]
+          u1: (window.OWLORA_MH_HINDI && window.OWLORA_MH_HINDI.u1) || [],
+          u2: (window.OWLORA_MH_HINDI && window.OWLORA_MH_HINDI.u2) || [],
+          gram: (window.OWLORA_MH_HINDI && window.OWLORA_MH_HINDI.gram) || [],
+          write: (window.OWLORA_MH_HINDI && window.OWLORA_MH_HINDI.write) || []
+        }
+      },
+      {
+        id: 'english', badge: 'KUMARBHARATI · 4 UNITS + GRAMMAR', tag: 'इंग्रजी · ENGLISH',
+        title: { english: 'English (Kumarbharati / My English Coursebook)', marathi: 'English (Kumarbharati — ४ Units व Grammar)', hindi: 'English (Kumarbharati)' },
+        desc: { english: 'All 4 Units (22 lessons & poem appreciations), Direct-Indirect Speech, Degrees, Figures of Speech & Writing templates.', marathi: 'सर्व ४ Units (२२ पाठ व कविता रसग्रहण), Direct-Indirect Speech, Figures of Speech व लेखन कौशल्य.', hindi: 'सभी 4 यूनिट्स, काव्य सराहना, ग्रामर व लेखन प्रारूप।' },
+        parts: [
+          { id: 'u1', label: { english: 'Unit 1 (5 Ch)', marathi: 'Unit 1 (५ पाठ/कविता)', hindi: 'Unit 1 (5 पाठ)' } },
+          { id: 'u2', label: { english: 'Unit 2 (6 Ch)', marathi: 'Unit 2 (६ पाठ/कविता)', hindi: 'Unit 2 (6 पाठ)' } },
+          { id: 'u3', label: { english: 'Unit 3 (5 Ch)', marathi: 'Unit 3 (५ पाठ/कविता)', hindi: 'Unit 3 (5 पाठ)' } },
+          { id: 'u4', label: { english: 'Unit 4 (6 Ch)', marathi: 'Unit 4 (६ पाठ/कविता)', hindi: 'Unit 4 (6 पाठ)' } },
+          { id: 'gram', label: { english: 'Overview, Grammar & Writing', marathi: 'Grammar व लेखन कौशल्य', hindi: 'ग्रामर व लेखन' } }
+        ],
+        chapters: {
+          u1: (window.OWLORA_MH_ENGLISH && window.OWLORA_MH_ENGLISH.u1) || [],
+          u2: (window.OWLORA_MH_ENGLISH && window.OWLORA_MH_ENGLISH.u2) || [],
+          u3: (window.OWLORA_MH_ENGLISH && window.OWLORA_MH_ENGLISH.u3) || [],
+          u4: (window.OWLORA_MH_ENGLISH && window.OWLORA_MH_ENGLISH.u4) || [],
+          gram: (window.OWLORA_MH_ENGLISH && window.OWLORA_MH_ENGLISH.gram) || []
         }
       }
     ],
@@ -370,40 +405,4 @@ window.OWLORA_BOARDS = {
         ],
         chapters: {
           kshitij: [{ id: 'rb_hi_1', num: 'काव्य/गद्य', title: { english: 'Surdas ke Pad & Netaji ka Chashma', hindi: 'सूरदास के पद व नेताजी का चश्मा' }, summary: { english: 'Bhramargeet verses devotion + Captain Chashmewale patriotism lesson.', hindi: 'भ्रमरगीत पद भावार्थ एवं स्वयं प्रकाश द्वारा रचित देशभक्ति पाठ।' } }],
-          kritika: [{ id: 'rb_hi_k1', num: 'कृतिका', title: { english: 'Mata ka Anchal & Hindi Grammar', hindi: 'माता का अँचल व हिंदी व्याकरण' }, summary: { english: 'Shivpujan Sahay memoir + Sandhi, Samas, Letter & Essay templates.', hindi: 'शिवपूजन सहाय पाठ सारांश, संधि-समास, पत्र व निबंध प्रारूप।' } }]
-        }
-      },
-      {
-        id: 'english', badge: 'FIRST FLIGHT', tag: 'ENGLISH',
-        title: { english: 'English (First Flight & Footprints)', hindi: 'English (First Flight व Footprints)' },
-        desc: { english: 'Prose, poetry, supplementary reader & Grammar/Letters.', hindi: 'First Flight, Footprints Without Feet एवं व्याकरण।' },
-        parts: [
-          { id: 'ff', label: { english: 'First Flight', hindi: 'First Flight' } },
-          { id: 'fp', label: { english: 'Footprints & Grammar', hindi: 'Footprints व Grammar' } }
-        ],
-        chapters: {
-          ff: [{ id: 'rb_en_1', num: 'Ch 1–2', title: { english: 'A Letter to God & Nelson Mandela', hindi: 'A Letter to God व Nelson Mandela' }, summary: { english: 'Lencho faith & irony + Mandela twin obligations and courage.', hindi: 'Lencho विश्वास कथा तथा नेल्सन मंडेला स्वतंत्रता पाठ।' } }],
-          fp: [{ id: 'rb_en_fp1', num: 'Grammar', title: { english: 'Triumph of Surgery & Grammar', hindi: 'Triumph of Surgery व Grammar' }, summary: { english: 'Tenses, Active-Passive, Narration, Framing Questions & Email/Letter format.', hindi: 'Tenses, Voice, Indirect Speech व ईमेल/पत्र प्रारूप।' } }]
-        }
-      }
-    ],
-    mindmaps: [
-      { subjectId: 'maths', chapterId: 'rb_ma_4', title: 'Maths: द्विघात समीकरण', center: 'ax² + bx + c = 0', branches: ['श्रीधराचार्य सूत्र: (-b ± √D) / 2a', 'D > 0 → दो भिन्न वास्तविक मूल', 'D = 0 → समान वास्तविक मूल'] },
-      { subjectId: 'science', chapterId: 'rb_sc_2', title: 'Science: अम्ल, क्षारक व लवण', center: 'pH स्केल (0–14)', branches: ['अम्ल: H⁺ आयन (नीला→लाल)', 'क्षारक: OH⁻ आयन (लाल→नीला)', 'POP: CaSO₄·½H₂O, जल pH = 7'] },
-      { subjectId: 'science', chapterId: 'rb_sc_11', title: 'Science: विद्युत (Electricity)', center: 'ओम नियम V = I·R', branches: ['श्रेणी: R = R₁ + R₂', 'पार्श्व: 1/R = 1/R₁ + 1/R₂', 'तापन H = I²Rt, शक्ति P = VI'] }
-    ],
-    audio: [
-      { subjectId: 'science', chapterId: 'rb_sc_1', title: 'Science Ch 1: रासायनिक अभिक्रियाएँ', duration: '02:30', desc: 'संयोजन, वियोजन व रेडॉक्स अभिक्रियाओं का हिंदी रिवीजन।', script: 'कक्षा 10 विज्ञान रिवीजन। जब दो पदार्थ मिलकर एकल उत्पाद बनाते हैं तो संयोजन अभिक्रिया होती है। ऑक्सीजन जुड़ना उपचयन तथा हटना अपचयन कहलाता है।' },
-      { subjectId: 'maths', chapterId: 'rb_ma_4', title: 'Maths Ch 4: श्रीधराचार्य व AP सूत्र', duration: '02:15', desc: 'द्विघात समीकरण और समांतर श्रेढ़ी सूत्र ऑडियो।', script: 'गणित रिवीजन। द्विघात समीकरण का श्रीधराचार्य सूत्र है माइनस b प्लस माइनस अंडररूट b स्क्वेयर माइनस 4ac बटे 2a।' }
-    ],
-    pyqs: [
-      { subjectId: 'science', chapterId: 'rb_sc_2', year: '2024 · 2 Marks', subject: 'Science Ch 2', q: 'विरंजक चूर्ण (Bleaching Powder) का रासायनिक सूत्र एवं दो उपयोग लिखिए।', a: 'सूत्र: CaOCl₂ (कैल्शियम ऑक्सीक्लोराइड)। उपयोग: 1) वस्त्र उद्योग विरंजन में, 2) पेयजल जीवाणुनाशन में।' },
-      { subjectId: 'maths', chapterId: 'rb_ma_4', year: '2023 · 3 Marks', subject: 'Maths Ch 4', q: 'द्विघात समीकरण 2x² - 7x + 3 = 0 के मूल श्रीधराचार्य सूत्र से ज्ञात कीजिए।', a: 'a=2, b=-7, c=3 ⇒ D = (-7)² - 4(2)(3) = 25। x = (7 ± 5)/4 ⇒ x = 3 या x = 1/2।' }
-    ],
-    mcqs: [
-      { subjectId: 'science', chapterId: 'rb_sc_2', q: 'शुद्ध जल (Pure Water) का pH मान कितना होता है?', options: ['0', '5', '7', '14'], ans: 2, exp: 'शुद्ध जल उदासीन होता है, इसलिए इसका pH मान 7 होता है।' },
-      { subjectId: 'maths', chapterId: 'rb_ma_4', q: 'द्विघात समीकरण ax² + bx + c = 0 के मूल वास्तविक व समान होने की शर्त:', options: ['b² - 4ac > 0', 'b² - 4ac = 0', 'b² - 4ac < 0', 'a = 0'], ans: 1, exp: 'विविक्तकर D = b² - 4ac = 0 होने पर दोनों मूल वास्तविक व बराबर होते हैं।' },
-      { subjectId: 'science', chapterId: 'rb_sc_9', q: 'लेंस की क्षमता (Power of Lens) का SI मात्रक क्या है?', options: ['मीटर', 'डायोप्टर (Dioptre)', 'वाट', 'जूल'], ans: 1, exp: 'लेंस की क्षमता P = 1/f का SI मात्रक डायोप्टर (D) होता है।' }
-    ]
-  }
-};
+          kritika: [{ id: 'rb_hi_k1', num: 'कृतिका', title: { english: 'Mata ka Anchal & Hindi Grammar', hindi: 'माता का अँचल व हिंदी व्याकरण
