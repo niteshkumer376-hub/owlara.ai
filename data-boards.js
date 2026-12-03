@@ -405,4 +405,40 @@ window.OWLORA_BOARDS = {
         ],
         chapters: {
           kshitij: [{ id: 'rb_hi_1', num: 'काव्य/गद्य', title: { english: 'Surdas ke Pad & Netaji ka Chashma', hindi: 'सूरदास के पद व नेताजी का चश्मा' }, summary: { english: 'Bhramargeet verses devotion + Captain Chashmewale patriotism lesson.', hindi: 'भ्रमरगीत पद भावार्थ एवं स्वयं प्रकाश द्वारा रचित देशभक्ति पाठ।' } }],
-          kritika: [{ id: 'rb_hi_k1', num: 'कृतिका', title: { english: 'Mata ka Anchal & Hindi Grammar', hindi: 'माता का अँचल व हिंदी व्याकरण
+          kritika: [{ id: 'rb_hi_k1', num: 'कृतिका', title: { english: 'Mata ka Anchal & Hindi Grammar', hindi: 'माता का अँचल व हिंदी व्याकरण' }, summary: { english: 'Shivpujan Sahay memoir + Sandhi, Samas, Letter & Essay templates.', hindi: 'शिवपूजन सहाय पाठ सारांश, संधि-समास, पत्र व निबंध प्रारूप।' } }]
+        }
+      },
+      {
+        id: 'english', badge: 'FIRST FLIGHT', tag: 'ENGLISH',
+        title: { english: 'English (First Flight & Footprints)', hindi: 'English (First Flight व Footprints)' },
+        desc: { english: 'Prose, poetry, supplementary reader & Grammar/Letters.', hindi: 'First Flight, Footprints Without Feet एवं व्याकरण।' },
+        parts: [
+          { id: 'ff', label: { english: 'First Flight', hindi: 'First Flight' } },
+          { id: 'fp', label: { english: 'Footprints & Grammar', hindi: 'Footprints व Grammar' } }
+        ],
+        chapters: {
+          ff: [{ id: 'rb_en_1', num: 'Ch 1–2', title: { english: 'A Letter to God & Nelson Mandela', hindi: 'A Letter to God व Nelson Mandela' }, summary: { english: 'Lencho faith & irony + Mandela twin obligations and courage.', hindi: 'Lencho विश्वास कथा तथा नेल्सन मंडेला स्वतंत्रता पाठ।' } }],
+          fp: [{ id: 'rb_en_fp1', num: 'Grammar', title: { english: 'Triumph of Surgery & Grammar', hindi: 'Triumph of Surgery व Grammar' }, summary: { english: 'Tenses, Active-Passive, Narration, Framing Questions & Email/Letter format.', hindi: 'Tenses, Voice, Indirect Speech व ईमेल/पत्र प्रारूप।' } }]
+        }
+      }
+    ],
+    mindmaps: [
+      { subjectId: 'maths', chapterId: 'rb_ma_4', title: 'Maths: द्विघात समीकरण', center: 'ax² + bx + c = 0', branches: ['श्रीधराचार्य सूत्र: (-b ± √D) / 2a', 'D > 0 → दो भिन्न वास्तविक मूल', 'D = 0 → समान वास्तविक मूल'] },
+      { subjectId: 'science', chapterId: 'rb_sc_2', title: 'Science: अम्ल, क्षारक व लवण', center: 'pH स्केल (0–14)', branches: ['अम्ल: H⁺ आयन (नीला→लाल)', 'क्षारक: OH⁻ आयन (लाल→नीला)', 'POP: CaSO₄·½H₂O, जल pH = 7'] },
+      { subjectId: 'science', chapterId: 'rb_sc_11', title: 'Science: विद्युत (Electricity)', center: 'ओम नियम V = I·R', branches: ['श्रेणी: R = R₁ + R₂', 'पार्श्व: 1/R = 1/R₁ + 1/R₂', 'तापन H = I²Rt, शक्ति P = VI'] }
+    ],
+    audio: [
+      { subjectId: 'science', chapterId: 'rb_sc_1', title: 'Science Ch 1: रासायनिक अभिक्रियाएँ', duration: '02:30', desc: 'संयोजन, वियोजन व रेडॉक्स अभिक्रियाओं का हिंदी रिवीजन।', script: 'कक्षा 10 विज्ञान रिवीजन। जब दो पदार्थ मिलकर एकल उत्पाद बनाते हैं तो संयोजन अभिक्रिया होती है। ऑक्सीजन जुड़ना उपचयन तथा हटना अपचयन कहलाता है।' },
+      { subjectId: 'maths', chapterId: 'rb_ma_4', title: 'Maths Ch 4: श्रीधराचार्य व AP सूत्र', duration: '02:15', desc: 'द्विघात समीकरण और समांतर श्रेढ़ी सूत्र ऑडियो।', script: 'गणित रिवीजन। द्विघात समीकरण का श्रीधराचार्य सूत्र है माइनस b प्लस माइनस अंडररूट b स्क्वेयर माइनस 4ac बटे 2a।' }
+    ],
+    pyqs: [
+      { subjectId: 'science', chapterId: 'rb_sc_2', year: '2024 · 2 Marks', subject: 'Science Ch 2', q: 'विरंजक चूर्ण (Bleaching Powder) का रासायनिक सूत्र एवं दो उपयोग लिखिए।', a: 'सूत्र: CaOCl₂ (कैल्शियम ऑक्सीक्लोराइड)। उपयोग: 1) वस्त्र उद्योग विरंजन में, 2) पेयजल जीवाणुनाशन में।' },
+      { subjectId: 'maths', chapterId: 'rb_ma_4', year: '2023 · 3 Marks', subject: 'Maths Ch 4', q: 'द्विघात समीकरण 2x² - 7x + 3 = 0 के मूल श्रीधराचार्य सूत्र से ज्ञात कीजिए।', a: 'a=2, b=-7, c=3 ⇒ D = (-7)² - 4(2)(3) = 25। x = (7 ± 5)/4 ⇒ x = 3 या x = 1/2।' }
+    ],
+    mcqs: [
+      { subjectId: 'science', chapterId: 'rb_sc_2', q: 'शुद्ध जल (Pure Water) का pH मान कितना होता है?', options: ['0', '5', '7', '14'], ans: 2, exp: 'शुद्ध जल उदासीन होता है, इसलिए इसका pH मान 7 होता है।' },
+      { subjectId: 'maths', chapterId: 'rb_ma_4', q: 'द्विघात समीकरण ax² + bx + c = 0 के मूल वास्तविक व समान होने की शर्त:', options: ['b² - 4ac > 0', 'b² - 4ac = 0', 'b² - 4ac < 0', 'a = 0'], ans: 1, exp: 'विविक्तकर D = b² - 4ac = 0 होने पर दोनों मूल वास्तविक व बराबर होते हैं।' },
+      { subjectId: 'science', chapterId: 'rb_sc_9', q: 'लेंस की क्षमता (Power of Lens) का SI मात्रक क्या है?', options: ['मीटर', 'डायोप्टर (Dioptre)', 'वाट', 'जूल'], ans: 1, exp: 'लेंस की क्षमता P = 1/f का SI मात्रक डायोप्टर (D) होता है।' }
+    ]
+  }
+};
