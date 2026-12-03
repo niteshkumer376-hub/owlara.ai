@@ -1,4 +1,3 @@
-
 /* OWLORA CONTROLLER (Clean Feature -> Subject -> Chapter -> Result Drill-Down Flow) */
 (function () {
   'use strict';
@@ -284,6 +283,22 @@
       const nextCh = chIdx < chList.length - 1 ? chList[chIdx + 1] : null;
       const secs = ch.sections && (ch.sections[med] || ch.sections.marathi || ch.sections.hindi || ch.sections.english);
       const callout = ch.callout && (ch.callout[med] || ch.callout.marathi || ch.callout.hindi || ch.callout.english);
+      const calloutHtml = (() => {
+        if (!callout) return '';
+        if (typeof callout === 'string') {
+          const clean = callout.trim();
+          if (!clean) return '';
+          const ci = clean.indexOf(':');
+          if (ci > 0 && ci < 40) {
+            return `<div class="reader-callout"><strong>${esc(clean.slice(0, ci + 1))}</strong>${esc(clean.slice(ci + 1))}</div>`;
+          }
+          return `<div class="reader-callout">${esc(clean)}</div>`;
+        }
+        const tone = callout.tone === 'green' ? ' green' : '';
+        return (callout.label || callout.text)
+          ? `<div class="reader-callout${tone}"><strong>${esc(callout.label || '')}</strong> ${esc(callout.text || '')}</div>`
+          : '';
+      })();
 
       let modeHtml = '';
       if (chapterMode === 'notes') {
@@ -301,7 +316,7 @@
                 </div>` : ''}
               ${sec.bullets ? `<ul class="reader-bullets">${sec.bullets.map(bt => `<li>${esc(bt)}</li>`).join('')}</ul>` : ''}
               ${(sec.afterParagraphs || []).map(p => `<p>${esc(p)}</p>`).join('')}
-            </div>`).join('') + (callout ? `<div class="reader-callout${callout.tone === 'green' ? ' green' : ''}"><strong>${esc(callout.label)}</strong> ${esc(callout.text)}</div>` : '');
+            </div>`).join('') + calloutHtml;
         } else {
           modeHtml = `
             <div class="reader-summary">${esc(loc(ch.summary, med))}</div>
@@ -334,8 +349,8 @@
           ${modeHtml}
         </div>
         <div class="reader-footer">
-          ${prevCh ? `<button type="button" class="btn btn-outline btn-xs" onclick="OwloraApp.selectChapter('${esc(prevCh.id)}')">← ${esc(prevCh.num)}: ${esc(loc(prevCh.title, med))}</button>` : '<span></span>'}
-          ${nextCh ? `<button type="button" class="btn btn-lime btn-xs" onclick="OwloraApp.selectChapter('${esc(nextCh.id)}')">${esc(nextCh.num)}: ${esc(loc(nextCh.title, med))} →</button>` : '<span></span>'}
+          ${prevCh ? `<button type="button" class="btn btn-outline btn-xs" onclick="OwloraApp.selectChapter('${esc(prevCh.id)}')">← ${esc(prevCh.num)}: ${esc(loc(prevCh.title, med).replace(/\s*\([^)]+\)\s*$/, '').trim())}</button>` : '<span></span>'}
+          ${nextCh ? `<button type="button" class="btn btn-lime btn-xs" onclick="OwloraApp.selectChapter('${esc(nextCh.id)}')">${esc(nextCh.num)}: ${esc(loc(nextCh.title, med).replace(/\s*\([^)]+\)\s*$/, '').trim())} →</button>` : '<span></span>'}
         </div>`;
       return;
     }
@@ -734,237 +749,4 @@
       activePartId = '';
       activeChapterId = '';
       diagStep = 'list';
-      diagCategory = 'all';
-      diagQuery = '';
-      renderUI();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    },
-    stepBack() {
-      if (activeTool === 'diagrams' && diagStep === 'viewer') {
-        diagStep = 'list';
-        renderUI();
-        return;
-      }
-      if (DRILL_TOOLS.includes(activeTool)) {
-        if (toolStep === 'result') {
-          toolStep = 'chapters';
-          renderUI();
-          return;
-        }
-        if (toolStep === 'chapters') {
-          toolStep = 'subjects';
-          renderUI();
-          return;
-        }
-      }
-      this.goHome();
-    },
-    selectSubject(subId) {
-      activeSubjectId = subId;
-      const sub = (getBoard().noteSubjects || []).find(s => s.id === subId);
-      activePartId = sub && sub.parts[0] ? sub.parts[0].id : '';
-      toolStep = 'chapters';
-      renderUI();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    },
-    setPart(pid) { activePartId = pid; renderUI(); },
-    selectChapter(cid) {
-      activeChapterId = cid;
-      chapterMode = 'notes';
-      activeAudioIdx = 0;
-      toolStep = 'result';
-      renderUI();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    },
-    setChapterMode(m) { chapterMode = m; renderUI(); },
-    setDiagramCategory(cat) {
-      diagCategory = cat || 'all';
-      renderUI();
-    },
-    setDiagramSearch(val) {
-      diagQuery = String(val || '');
-      const grid = document.getElementById('diag-results-grid');
-      if (grid) grid.innerHTML = renderDiagramCardsHtml(getMedium());
-      else renderUI();
-    },
-    clearDiagramSearch() {
-      diagCategory = 'all';
-      diagQuery = '';
-      renderUI();
-    },
-    open3dDiagram(id) {
-      activeDiagId = id;
-      diagStep = 'viewer';
-      renderUI();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    },
-    setAudioRate(r) { audioRate = r; renderUI(); },
-    speakText(text) {
-      if (!('speechSynthesis' in window)) {
-        showToast('Audio speech synthesis is not supported in this browser.');
-        return;
-      }
-      window.speechSynthesis.cancel();
-      const utt = new SpeechSynthesisUtterance(text);
-      const med = getMedium();
-      utt.lang = med === 'marathi' ? 'mr-IN' : (med === 'hindi' ? 'hi-IN' : 'en-IN');
-      utt.rate = audioRate;
-      window.speechSynthesis.speak(utt);
-    },
-    playChapterAudio() {
-      const b = getBoard();
-      const med = getMedium();
-      const sub = (b.noteSubjects || []).find(s => s.id === activeSubjectId) || (b.noteSubjects || [])[0];
-      const list = (sub && sub.chapters[activePartId]) || [];
-      const ch = list.find(c => c.id === activeChapterId) || list[0];
-      if (!ch) return;
-      const secs = ch.sections && (ch.sections[med] || ch.sections.marathi || ch.sections.hindi || ch.sections.english);
-      const speechBody = Array.isArray(secs) && secs.length
-        ? loc(ch.title, med) + '. ' + secs.map(s => (s.heading ? s.heading + '. ' : '') + (s.paragraphs || []).concat(s.bullets || [], s.afterParagraphs || []).join(' ')).join(' ')
-        : loc(ch.summary, med);
-      this.speakText(speechBody);
-      showToast('Playing: ' + loc(ch.title, med));
-    },
-    playCustomAudio(idx) {
-      const items = pickItemsForChapter(getBoard().audio, activeSubjectId, activeChapterId);
-      if (!items.length) return;
-      activeAudioIdx = idx % items.length;
-      const a = items[activeAudioIdx];
-      renderUI();
-      this.speakText(a.script);
-      showToast('Playing: ' + a.title);
-    },
-    stopAudio() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); },
-    pickChapterMcq(chId, qi, oi) {
-      quizAnswers[getActiveBoardKey() + '_' + chId + '_' + qi] = oi;
-      renderUI();
-    },
-    setPreset(mins) {
-      timerMins = mins;
-      timerSecs = mins * 60;
-      renderUI();
-    },
-    startTimer() {
-      const sub = document.getElementById('ws-timer-sub').value;
-      document.getElementById('lock-subject').textContent = sub;
-      document.getElementById('focus-lock-overlay').classList.remove('hidden');
-      clearInterval(timerId);
-      timerId = setInterval(() => {
-        if (timerSecs > 0) {
-          timerSecs--;
-          const times = JSON.parse(localStorage.getItem(TIME_KEY) || '{}');
-          times[sub] = (times[sub] || 0) + 1;
-          if (timerSecs % 5 === 0) localStorage.setItem(TIME_KEY, JSON.stringify(times));
-          const mm = String(Math.floor(timerSecs / 60)).padStart(2, '0');
-          const ss = String(timerSecs % 60).padStart(2, '0');
-          const el = document.getElementById('lock-time');
-          if (el) el.textContent = `${mm}:${ss}`;
-        } else {
-          this.stopTimer();
-          showToast('Focus session completed!');
-        }
-      }, 1000);
-    },
-    stopTimer() {
-      clearInterval(timerId);
-      timerSecs = timerMins * 60;
-      document.getElementById('focus-lock-overlay').classList.add('hidden');
-      renderUI();
-    },
-    async sendAi() {
-      const inp = document.getElementById('ai-chat-input');
-      if (!inp || !inp.value.trim()) return;
-      const q = inp.value.trim();
-      inp.value = '';
-      chatHistory.push({ role: 'user', text: q });
-      chatHistory.push({ role: 'ai', text: 'Thinking...' });
-      renderUI();
-      const b = getBoard();
-      const med = getMedium();
-      const aiIdx = chatHistory.length - 1;
-      const firstSub = (b.noteSubjects && b.noteSubjects[0]) || null;
-      const firstPart = firstSub ? Object.values(firstSub.chapters)[0][0] : null;
-
-      try {
-        const res = await fetch('/api/ai/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            messages: [{ role: 'user', content: q }],
-            subject: b.shortLabel,
-            chapter: firstPart ? loc(firstPart.title, med) : 'Board Syllabus',
-            language: med
-          })
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const reader = res.body.getReader();
-        const dec = new TextDecoder();
-        let buf = '';
-        let txt = '';
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buf += dec.decode(value, { stream: true });
-          const frames = buf.split('\n\n');
-          buf = frames.pop() || '';
-          for (const f of frames) {
-            if (f.includes('event: delta')) {
-              const dl = f.split('\n').find(l => l.startsWith('data:'));
-              if (dl) {
-                try {
-                  txt += JSON.parse(dl.slice(5).trim()).text || '';
-                  chatHistory[aiIdx].text = txt;
-                  const logEl = document.getElementById('ai-chat-log');
-                  if (logEl && logEl.lastElementChild) logEl.lastElementChild.textContent = txt;
-                } catch (e) {}
-              }
-            }
-          }
-        }
-        if (!txt) throw new Error('Empty stream');
-      } catch (err) {
-        const allCh = (b.noteSubjects || []).flatMap(s => Object.values(s.chapters).flat());
-        const word = q.toLowerCase().split(/\s+/)[0] || '';
-        const hit = allCh.find(c => (loc(c.title, med) + ' ' + loc(c.summary, med)).toLowerCase().includes(word)) || allCh[0];
-        chatHistory[aiIdx].text = hit
-          ? `📚 ${loc(hit.title, med)}:\n\n${loc(hit.summary, med)}`
-          : `📚 Ask about Science, Maths, SST, Hindi or English!`;
-        renderUI();
-      }
-      const finalLog = document.getElementById('ai-chat-log');
-      if (finalLog) finalLog.scrollTop = finalLog.scrollHeight;
-    },
-    toggleFaq(btn) {
-      btn.parentElement.classList.toggle('open');
-    }
-  };
-
-  function applyLocalPreviewParam() {
-    const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
-    if (!isLocal) return false;
-    const params = new URLSearchParams(window.location.search);
-    const prev = params.get('preview');
-    if (prev !== 'rajasthan' && prev !== 'maharashtra') return false;
-    const key = normBoard(prev);
-    const cfg = window.OWLORA_BOARDS[key];
-    saveUser({
-      id: 'local_preview_' + key,
-      name: 'Student Preview',
-      email: 'preview@localhost',
-      age: 15,
-      state_board: key,
-      board: cfg.name
-    });
-    localStorage.setItem(MED_KEY, key === 'rajasthan' ? 'hindi' : 'marathi');
-    activeTool = params.get('tool') || null;
-    toolStep = 'subjects';
-    return true;
-  }
-
-  document.addEventListener('DOMContentLoaded', () => {
-    const previewed = applyLocalPreviewParam();
-    renderUI();
-    initSupabase();
-    if (previewed) showToast('Preview ready — click any feature card!');
-  });
-})();
+      diag
