@@ -363,9 +363,10 @@
           <div class="mindmap-node">
             <span class="pill-badge lime">MIND MAP</span>
             <h4 style="margin-top:8px;">${esc(m.title)}</h4>
+            ${m.img ? `<a href="${esc(m.img)}" target="_blank" rel="noopener" title="Open full size"><img src="${esc(m.img)}" alt="${esc(m.title)}" loading="lazy" style="width:100%;height:auto;border-radius:12px;border:1px solid #e2e8f0;margin:10px 0;background:#fff;"></a>` : ''}
             ${m.center ? `<div class="mm-center">${esc(m.center)}</div>` : ''}
-            <ul>${m.branches.map(br => `<li>${esc(br)}</li>`).join('')}</ul>
-          </div>`).join('')}</div>`;
+            ${Array.isArray(m.branches) && m.branches.length ? `<ul>${m.branches.map(br => `<li>${esc(br)}</li>`).join('')}</ul>` : ''}
+          </div>
       return;
     }
 
