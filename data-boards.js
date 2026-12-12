@@ -423,7 +423,6 @@ window.OWLORA_BOARDS = {
       }
     ],
     mindmaps: [
-      { subjectId: 'maths', chapterId: 'rb_ma_4', title: 'Maths: द्विघात समीकरण', center: 'ax² + bx + c = 0', branches: ['श्रीधराचार्य सूत्र: (-b ± √D) / 2a', 'D > 0 → दो भिन्न वास्तविक मूल', 'D = 0 → समान वास्तविक मूल'] },
       { subjectId: 'science', chapterId: 'rb_sc_2', title: 'Science: अम्ल, क्षारक व लवण', img: 'assets/mindmaps/science/sci-mm-01.png', center: 'pH स्केल (0–14)', branches: ['अम्ल: H⁺ आयन (नीला→लाल)', 'क्षारक: OH⁻ आयन (लाल→नीला)', 'POP: CaSO₄·½H₂O, जल pH = 7'] },
       { subjectId: 'science', chapterId: 'rb_sc_11', title: 'Science: विद्युत (Electricity)', img: 'assets/mindmaps/science/sci-mm-10.png', center: 'ओम नियम V = I·R', branches: ['श्रेणी: R = R₁ + R₂', 'पार्श्व: 1/R = 1/R₁ + 1/R₂', 'तापन H = I²Rt, शक्ति P = VI'] },
       { subjectId: 'science', chapterId: 'rb_sc_1', title: 'Science Ch 1: Chemical Reactions', img: 'assets/mindmaps/science/sci-mm-00.png', branches: ['Combination, Decomposition, Displacement & Redox'] },
@@ -458,6 +457,19 @@ window.OWLORA_BOARDS = {
       { subjectId: 'sst', chapterId: 'rb_ss_h1', title: 'SST Mind Map 20', img: 'assets/mindmaps/sst/sst-mm-19.png', branches: ['Click image to view full-size mind map'] },
       { subjectId: 'sst', chapterId: 'rb_ss_h1', title: 'SST Mind Map 21', img: 'assets/mindmaps/sst/sst-mm-20.png', branches: ['Click image to view full-size mind map'] }
     ],
+    {subjectId: 'maths', chapterId: 'rb_ma_1', title: 'Maths Ch 1: Real Numbers', img: 'assets/mindmaps/maths/math-mm-00.png', branches: ['Euclid, Fundamental Theorem, HCF × LCM'] },
+      { subjectId: 'maths', chapterId: 'rb_ma_2', title: 'Maths Ch 2: Polynomials', img: 'assets/mindmaps/maths/math-mm-01.png', branches: ['Zeroes & Coefficients: α+β = -b/a, αβ = c/a'] },
+      { subjectId: 'maths', chapterId: 'rb_ma_3', title: 'Maths Ch 3: Linear Equations', img: 'assets/mindmaps/maths/math-mm-02.png', branches: ['Graphical, Substitution & Elimination Methods'] },
+      { subjectId: 'maths', chapterId: 'rb_ma_4', title: 'Maths Ch 4: Quadratic Equations (Image)', img: 'assets/mindmaps/maths/math-mm-03.png', branches: ['Sridharacharya Formula & Discriminant D = b² - 4ac'] },
+      { subjectId: 'maths', chapterId: 'rb_ma_5', title: 'Maths Ch 5: Arithmetic Progressions', img: 'assets/mindmaps/maths/math-mm-04.png', branches: ['nth Term aₙ = a+(n-1)d & Sum Sₙ'] },
+      { subjectId: 'maths', chapterId: 'rb_ma_6', title: 'Maths Ch 6: Triangles', img: 'assets/mindmaps/maths/math-mm-05.png', branches: ['Thales BPT & Similarity Criteria (AAA, SAS, SSS)'] },
+      { subjectId: 'maths', chapterId: 'rb_ma_7', title: 'Maths Ch 7: Coordinate Geometry', img: 'assets/mindmaps/maths/math-mm-06.png', branches: ['Distance, Section & Midpoint Formulas'] },
+      { subjectId: 'maths', chapterId: 'rb_ma_8', title: 'Maths Ch 8–9: Trigonometry & Applications', img: 'assets/mindmaps/maths/math-mm-07.png', branches: ['Identities, 0°–90° Table & Heights/Distances'] },
+      { subjectId: 'maths', chapterId: 'rb_ma_10', title: 'Maths Ch 10: Circles', img: 'assets/mindmaps/maths/math-mm-08.png', branches: ['Tangent Perpendicular to Radius & Equal Tangents'] },
+      { subjectId: 'maths', chapterId: 'rb_ma_11', title: 'Maths Ch 11–12: Areas & Surface Volumes', img: 'assets/mindmaps/maths/math-mm-09.png', branches: ['Sector Area, Cylinder, Cone & Sphere Formulas'] },
+      { subjectId: 'maths', chapterId: 'rb_ma_13', title: 'Maths Ch 13–14: Statistics & Probability', img: 'assets/mindmaps/maths/math-mm-10.png', branches: ['Mean, Median, Mode & Probability 0 ≤ P(E) ≤ 1'] },
+      { subjectId: 'maths', chapterId: 'rb_ma_f', title: 'Maths Formula Mind Map 1', img: 'assets/mindmaps/maths/math-mm-11.png', branches: ['Click image to view full-size mind map'] },
+      { subjectId: 'maths', chapterId: 'rb_ma_f', title: 'Maths Formula Mind Map 2', img: 'assets/mindmaps/maths/math-mm-12.png', branches: ['Click image to view full-size mind map'] }
     audio: [
       { subjectId: 'science', chapterId: 'rb_sc_1', title: 'Science Ch 1: रासायनिक अभिक्रियाएँ', duration: '02:30', desc: 'संयोजन, वियोजन व रेडॉक्स अभिक्रियाओं का हिंदी रिवीजन।', script: 'कक्षा 10 विज्ञान रिवीजन। जब दो पदार्थ मिलकर एकल उत्पाद बनाते हैं तो संयोजन अभिक्रिया होती है। ऑक्सीजन जुड़ना उपचयन तथा हटना अपचयन कहलाता है।' },
       { subjectId: 'maths', chapterId: 'rb_ma_4', title: 'Maths Ch 4: श्रीधराचार्य व AP सूत्र', duration: '02:15', desc: 'द्विघात समीकरण और समांतर श्रेढ़ी सूत्र ऑडियो।', script: 'गणित रिवीजन। द्विघात समीकरण का श्रीधराचार्य सूत्र है माइनस b प्लस माइनस अंडररूट b स्क्वेयर माइनस 4ac बटे 2a।' },
