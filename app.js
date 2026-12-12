@@ -366,7 +366,7 @@
             ${m.img ? `<a href="${esc(m.img)}" target="_blank" rel="noopener" title="Open full size"><img src="${esc(m.img)}" alt="${esc(m.title)}" loading="lazy" style="width:100%;height:auto;border-radius:12px;border:1px solid #e2e8f0;margin:10px 0;background:#fff;"></a>` : ''}
             ${m.center ? `<div class="mm-center">${esc(m.center)}</div>` : ''}
             ${Array.isArray(m.branches) && m.branches.length ? `<ul>${m.branches.map(br => `<li>${esc(br)}</li>`).join('')}</ul>` : ''}
-          </div>
+          </div>`).join('')}</div>`;
       return;
     }
 
