@@ -412,8 +412,7 @@ window.OWLORA_MH_HINDI = {
       }
     }
   ],
-  ,
-    u2: [
+  u2: [
     {
       id: 'mh_hi_2_1',
       num: 'पाठ २.१',
