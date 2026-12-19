@@ -214,6 +214,18 @@
     }
 
     const boardKey = getActiveBoardKey();
+        const heroBadge = document.getElementById('hero-board-badge');
+    const heroTitle = document.getElementById('hero-title');
+    if (heroBadge) {
+      heroBadge.textContent = boardKey === 'maharashtra'
+        ? 'MAHARASHTRA BOARD (SSC) · CLASS 10'
+        : 'RAJASTHAN BOARD (RBSE) · CLASS 10';
+    }
+    if (heroTitle) {
+      heroTitle.innerHTML = boardKey === 'maharashtra'
+        ? 'Maharashtra Board <span class="hl">Notes, 3D Diagrams</span> &amp; AI Teacher'
+        : 'Rajasthan Board <span class="hl">Notes, 3D Diagrams</span> &amp; AI Teacher';
+    }
     const mEn = document.getElementById('med-btn-english');
     const mHi = document.getElementById('med-btn-hindi');
     const mMr = document.getElementById('med-btn-marathi');
