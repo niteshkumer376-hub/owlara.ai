@@ -476,14 +476,17 @@ window.OWLORA_BOARDS = {
       { subjectId: 'maths', chapterId: 'rb_ma_4', title: 'Maths Ch 4: श्रीधराचार्य व AP सूत्र', duration: '02:15', desc: 'द्विघात समीकरण और समांतर श्रेढ़ी सूत्र ऑडियो।', script: 'गणित रिवीजन। द्विघात समीकरण का श्रीधराचार्य सूत्र है माइनस b प्लस माइनस अंडररूट b स्क्वेयर माइनस 4ac बटे 2a।' },
       { subjectId: 'english', chapterId: 'rb_en_1', title: 'English Ch 8: The Sermon at Benares (बनारस के उपदेश)', duration: '09:44', desc: 'राजकुमार सिद्धार्थ का बुद्ध बनना, किसा गौतमी और सरसों के दानों की कहानी का गहरा दर्शन।', script: 'कक्षा 10 फर्स्ट फ्लाइट अध्याय 8, द सरमन एट बनारस। राजकुमार सिद्धार्थ 26 वर्ष तक महल के सुरक्षित घेरे में रहे। एक दिन उन्होंने बीमार, वृद्ध, शवयात्रा और संन्यासी को देखा। 7 वर्ष भटकने के बाद बोधि वृक्ष के नीचे उन्हें ज्ञान प्राप्त हुआ और वे बुद्ध कहलाए। बनारस में उन्होंने किसा गौतमी को सरसों के दाने ऐसे घर से लाने को कहा जहाँ किसी की मृत्यु न हुई हो। तब किसा गौतमी को समझ आया कि मृत्यु अटल है और दुख साझा है। सत्य को स्वीकार करना ही शांति का रास्ता है।' }
     ],
-    pyqs: [
-      { subjectId: 'science', chapterId: 'rb_sc_2', year: '2024 · 2 Marks', subject: 'Science Ch 2', q: 'विरंजक चूर्ण (Bleaching Powder) का रासायनिक सूत्र एवं दो उपयोग लिखिए।', a: 'सूत्र: CaOCl₂ (कैल्शियम ऑक्सीक्लोराइड)। उपयोग: 1) वस्त्र उद्योग विरंजन में, 2) पेयजल जीवाणुनाशन में।' },
-      { subjectId: 'maths', chapterId: 'rb_ma_4', year: '2023 · 3 Marks', subject: 'Maths Ch 4', q: 'द्विघात समीकरण 2x² - 7x + 3 = 0 के मूल श्रीधराचार्य सूत्र से ज्ञात कीजिए।', a: 'a=2, b=-7, c=3 ⇒ D = (-7)² - 4(2)(3) = 25। x = (7 ± 5)/4 ⇒ x = 3 या x = 1/2।' }
+        pyqs: [
+      ...(window.OWLORA_RBSE_SCIENCE_PYQS || []),
+      ...(window.OWLORA_RBSE_MATHS_PYQS || []),
+      ...(window.OWLORA_RBSE_SST_PYQS || []),
+      ...(window.OWLORA_RBSE_HI_EN_PYQS || []),
+      // (बाकी पुराने pyqs यहाँ रहेंगे)
     ],
     mcqs: [
-      { subjectId: 'science', chapterId: 'rb_sc_2', q: 'शुद्ध जल (Pure Water) का pH मान कितना होता है?', options: ['0', '5', '7', '14'], ans: 2, exp: 'शुद्ध जल उदासीन होता है, इसलिए इसका pH मान 7 होता है।' },
-      { subjectId: 'maths', chapterId: 'rb_ma_4', q: 'द्विघात समीकरण ax² + bx + c = 0 के मूल वास्तविक व समान होने की शर्त:', options: ['b² - 4ac > 0', 'b² - 4ac = 0', 'b² - 4ac < 0', 'a = 0'], ans: 1, exp: 'विविक्तकर D = b² - 4ac = 0 होने पर दोनों मूल वास्तविक व बराबर होते हैं।' },
-      { subjectId: 'science', chapterId: 'rb_sc_9', q: 'लेंस की क्षमता (Power of Lens) का SI मात्रक क्या है?', options: ['मीटर', 'डायोप्टर (Dioptre)', 'वाट', 'जूल'], ans: 1, exp: 'लेंस की क्षमता P = 1/f का SI मात्रक डायोप्टर (D) होता है।' }
-    ]
-  }
-};
+      ...(window.OWLORA_RBSE_SCIENCE_MCQS || []),
+      ...(window.OWLORA_RBSE_MATHS_MCQS || []),
+      ...(window.OWLORA_RBSE_SST_MCQS || []),
+      ...(window.OWLORA_RBSE_HI_EN_MCQS || []),
+        // (बाकी पुराने mcqs यहाँ रहेंगे)
+
