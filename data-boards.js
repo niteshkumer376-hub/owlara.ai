@@ -471,7 +471,7 @@ window.OWLORA_BOARDS = {
       { subjectId: 'maths', chapterId: 'rb_ma_f', title: 'Maths Formula Mind Map 1', img: 'assets/mindmaps/maths/math-mm-11.png', branches: ['Click image to view full-size mind map'] },
       { subjectId: 'maths', chapterId: 'rb_ma_f', title: 'Maths Formula Mind Map 2', img: 'assets/mindmaps/maths/math-mm-12.png', branches: ['Click image to view full-size mind map'] }
     ],
-     audio: [
+       audio: [
       { subjectId: 'english', chapterId: 'rb_en_1', title: 'English Ch 1 (Part 1): A Letter to God', duration: 'Audio Lesson', desc: 'Lencho की कहानी और ईश्वर के प्रति उसका अटूट विश्वास।', audioUrl: 'https://ylvkyopyrvdbjaylroay.supabase.co/storage/v1/object/public/audio-lessons/english/chapter%201.m4a' },
       { subjectId: 'english', chapterId: 'rb_en_1', title: 'English Ch 1 (Part 2): A Letter to God', duration: 'Audio Lesson', desc: 'A Letter to God — Part 2 Audio Lesson.', audioUrl: 'https://ylvkyopyrvdbjaylroay.supabase.co/storage/v1/object/public/audio-lessons/english/chapter1%20(part-2%20).m4a' },
       { subjectId: 'english', chapterId: 'rb_en_2', title: 'English Ch 2: Nelson Mandela — Long Walk to Freedom', duration: 'Audio Lesson', desc: 'नेल्सन मंडेला का स्वतंत्रता संघर्ष और लोकतंत्र पर भाषण।', audioUrl: 'https://ylvkyopyrvdbjaylroay.supabase.co/storage/v1/object/public/audio-lessons/english/chapert%20-2.m4a' },
