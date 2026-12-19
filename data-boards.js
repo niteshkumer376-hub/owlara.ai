@@ -490,10 +490,15 @@ window.OWLORA_BOARDS = {
       ...(window.OWLORA_RBSE_HI_EN_PYQS || []),
       // (बाकी पुराने pyqs यहाँ रहेंगे)
     ],
-    mcqs: [
+        mcqs: [
       ...(window.OWLORA_RBSE_SCIENCE_MCQS || []),
       ...(window.OWLORA_RBSE_MATHS_MCQS || []),
       ...(window.OWLORA_RBSE_SST_MCQS || []),
       ...(window.OWLORA_RBSE_HI_EN_MCQS || []),
-        // (बाकी पुराने mcqs यहाँ रहेंगे)
+      { subjectId: 'science', chapterId: 'rb_sc_2', q: 'शुद्ध जल (Pure Water) का pH मान कितना होता है?', options: ['0', '5', '7', '14'], ans: 2, exp: 'शुद्ध जल उदासीन होता है, इसलिए इसका pH मान 7 होता है।' },
+      { subjectId: 'maths', chapterId: 'rb_ma_4', q: 'द्विघात समीकरण ax² + bx + c = 0 के मूल वास्तविक व समान होने की शर्त:', options: ['b² - 4ac > 0', 'b² - 4ac = 0', 'b² - 4ac < 0', 'a = 0'], ans: 1, exp: 'विविक्तकर D = b² - 4ac = 0 होने पर दोनों मूल वास्तविक व बराबर होते हैं।' },
+      { subjectId: 'science', chapterId: 'rb_sc_9', q: 'लेंस की क्षमता (Power of Lens) का SI मात्रक क्या है?', options: ['मीटर', 'डायोप्टर (Dioptre)', 'वाट', 'जूल'], ans: 1, exp: 'लेंस की क्षमता P = 1/f का SI मात्रक डायोप्टर (D) होता है।' }
+    ]
+  }
+};
 
