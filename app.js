@@ -380,14 +380,14 @@
             <span class="pill-badge lime">AUDIO PLAYER · ${audioRate}x</span>
             <span class="small" style="color:#CBD0DB;">${esc(curA.duration)}</span>
           </div>
-          <h4>${esc(curA.title)}</h4>
-          <p class="small" style="color:#CBD0DB;">${esc(curA.script)}</p>
+                   <h4>${esc(curA.title)}</h4>
+          <p class="small" style="color:#CBD0DB;">${esc(curA.desc || curA.script || '')}</p>
+          ${curA.audioUrl ? `<audio controls preload="metadata" src="${esc(curA.audioUrl)}" style="width:100%;margin-top:10px;border-radius:8px;"></audio>` : `
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <button type="button" class="btn btn-lime btn-xs" onclick="OwloraApp.playCustomAudio(${activeAudioIdx})">▶ Play Audio</button>
             ${[0.85, 1, 1.25, 1.5].map(r => `<button type="button" class="ws-tab ${audioRate === r ? 'active' : ''}" onclick="OwloraApp.setAudioRate(${r})">${r}x</button>`).join('')}
             <button type="button" class="btn btn-outline btn-xs" onclick="OwloraApp.stopAudio()">Stop ⏹</button>
-          </div>
-        </div>
+          </div>`}
         <div class="sub-grid">${items.map((a, idx) => `
           <div class="sub-card clickable" onclick="OwloraApp.playCustomAudio(${idx})">
             <span class="pill-badge lime">${esc(a.duration)}</span>
